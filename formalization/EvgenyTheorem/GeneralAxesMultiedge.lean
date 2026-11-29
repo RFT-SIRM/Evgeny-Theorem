@@ -922,4 +922,104 @@ theorem realAxisMultiEdgeDegree_corner_Y (m : ℕ) :
   rw [realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount,
     realAxisFaceIncidenceCount_corner_Y]
 
+
+theorem pdeg_sum_closed_form (m : ℕ) :
+    ∑ p ∈ (vertexOrder m).toFinset, pdeg m p = 6 * 3 ^ m := by
+  induction m with
+  | zero =>
+      decide
+  | succ m ih =>
+      have hA :
+          ∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if q ∈ (vertexOrder m).toFinset then pdeg m q else 0) =
+            ∑ q ∈ (vertexOrder m).toFinset, pdeg m q := by
+        rw [sum_succ_A]
+        · apply Finset.sum_congr rfl
+          intro q hq
+          simp [hq]
+        · intro q hq hnot
+          simp [hnot]
+
+      have hB :
+          ∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if 2 ^ m ≤ q.1 ∧
+                  (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1 - 2 ^ m, q.2) else 0) =
+            ∑ q ∈ (vertexOrder m).toFinset, pdeg m q := by
+        rw [sum_succ_B]
+        · apply Finset.sum_congr rfl
+          intro q hq
+          simp only [shiftPoint]
+          have hle : 2 ^ m ≤ q.1 + 2 ^ m := by omega
+          have hsub : q.1 + 2 ^ m - 2 ^ m = q.1 := by omega
+          simp [hle, hsub, hq]
+        · intro q hq hnot
+          by_cases hq' : 2 ^ m ≤ q.1 ∧
+              (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+          · exfalso
+            apply hnot
+            rw [Finset.mem_image]
+            refine ⟨(q.1 - 2 ^ m, q.2), hq'.2, ?_⟩
+            simp only [shiftPoint]
+            ext <;> simp <;> omega
+          · simp only [if_neg hq']
+
+      have hC :
+          ∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if 2 ^ m ≤ q.2 ∧
+                  (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1, q.2 - 2 ^ m) else 0) =
+            ∑ q ∈ (vertexOrder m).toFinset, pdeg m q := by
+        rw [sum_succ_C]
+        · apply Finset.sum_congr rfl
+          intro q hq
+          simp only [shiftPoint]
+          have hle : 2 ^ m ≤ q.2 + 2 ^ m := by omega
+          have hsub : q.2 + 2 ^ m - 2 ^ m = q.2 := by omega
+          simp [hle, hsub, hq]
+        · intro q hq hnot
+          by_cases hq' : 2 ^ m ≤ q.2 ∧
+              (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+          · exfalso
+            apply hnot
+            rw [Finset.mem_image]
+            refine ⟨(q.1, q.2 - 2 ^ m), hq'.2, ?_⟩
+            simp only [shiftPoint]
+            ext <;> simp <;> omega
+          · simp only [if_neg hq']
+
+      calc
+        ∑ q ∈ (vertexOrder (m + 1)).toFinset, pdeg (m + 1) q =
+            ∑ q ∈ (vertexOrder (m + 1)).toFinset, (
+              (if q ∈ (vertexOrder m).toFinset then pdeg m q else 0) +
+              (if 2 ^ m ≤ q.1 ∧
+                  (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1 - 2 ^ m, q.2) else 0) +
+              (if 2 ^ m ≤ q.2 ∧
+                  (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1, q.2 - 2 ^ m) else 0)) := by
+                  apply Finset.sum_congr rfl
+                  intro q hq
+                  exact pdeg_succ m q
+        _ =
+            (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if q ∈ (vertexOrder m).toFinset then pdeg m q else 0)) +
+            (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if 2 ^ m ≤ q.1 ∧
+                  (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1 - 2 ^ m, q.2) else 0)) +
+            (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+              (if 2 ^ m ≤ q.2 ∧
+                  (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+                then pdeg m (q.1, q.2 - 2 ^ m) else 0)) := by
+                  simp only [Finset.sum_add_distrib]
+        _ =
+            (∑ q ∈ (vertexOrder m).toFinset, pdeg m q) +
+            (∑ q ∈ (vertexOrder m).toFinset, pdeg m q) +
+            (∑ q ∈ (vertexOrder m).toFinset, pdeg m q) := by
+                  rw [hA, hB, hC]
+        _ = 6 * 3 ^ (m + 1) := by
+                  rw [ih, pow_succ]
+                  ring
+
 end EvgenyTheorem
