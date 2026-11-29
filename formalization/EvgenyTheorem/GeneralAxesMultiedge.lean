@@ -1432,4 +1432,193 @@ theorem realAxisFaceIncidenceCount_sum_closed_form (m : ℕ) :
           rw [← Finset.mul_sum]
   omega
 
+
+/-- Each oriented face-side block is Hermitian. -/
+theorem realAxisFaceSideBlock_hermitian
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) (side : Fin 3) :
+    Matrix.conjTranspose
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side) =
+    realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side := by
+  classical
+  ext u v
+  simp only [Matrix.conjTranspose_apply]
+  let p := realAxisHilbertPoint u
+  let q := realAxisHilbertPoint v
+  let e := realAxisFaceSideEdge f side
+  let U := realAxisFaceSideRotation angleOfSide axisOfFaceSide f side
+  have hedge : e.1 ≠ e.2 := by
+    simpa [e] using realAxisFaceSideEdge_ne m f hf side
+  have hstarAdj (i j : C2) :
+      star ((Matrix.conjTranspose U) j i) = U i j := by
+    simp only [Matrix.conjTranspose_apply, star_star]
+  have hstar (i j : C2) :
+      star (U j i) = (Matrix.conjTranspose U) i j := by
+    simp only [Matrix.conjTranspose_apply]
+  change
+    star (if q = p then 0 else
+      if q = e.1 ∧ p = e.2 then -(U v.2 u.2)
+      else if q = e.2 ∧ p = e.1 then
+        -((Matrix.conjTranspose U) v.2 u.2)
+      else 0) =
+    if p = q then 0 else
+      if p = e.1 ∧ q = e.2 then -(U u.2 v.2)
+      else if p = e.2 ∧ q = e.1 then
+        -((Matrix.conjTranspose U) u.2 v.2)
+      else 0
+  by_cases hdiag : p = q
+  · simp only [if_pos hdiag, if_pos hdiag.symm]
+    simp
+  · have hdiag' : q ≠ p := Ne.symm hdiag
+    by_cases hfwd : p = e.1 ∧ q = e.2
+    · have hleftFalse : ¬ (q = e.1 ∧ p = e.2) := by
+        rintro ⟨hq, hp⟩
+        exact hedge (hfwd.1.symm.trans hp)
+      have hleftTrue : q = e.2 ∧ p = e.1 :=
+        ⟨hfwd.2, hfwd.1⟩
+      simp only [if_neg hdiag', if_neg hleftFalse,
+        if_pos hleftTrue, if_neg hdiag, if_pos hfwd]
+      calc
+        star (-((Matrix.conjTranspose U) v.2 u.2)) =
+            -star ((Matrix.conjTranspose U) v.2 u.2) := by simp
+        _ = -U u.2 v.2 :=
+          congrArg (fun z : ℂ => -z) (hstarAdj u.2 v.2)
+    · by_cases hbwd : p = e.2 ∧ q = e.1
+      · have hrightFalse : ¬ (p = e.1 ∧ q = e.2) := by
+          rintro ⟨hp, hq⟩
+          exact hedge (hp.symm.trans hbwd.1)
+        have hleftFalse : ¬ (q = e.2 ∧ p = e.1) := by
+          rintro ⟨hq, hp⟩
+          exact hedge (hp.symm.trans hbwd.1)
+        have hleftTrue : q = e.1 ∧ p = e.2 :=
+          ⟨hbwd.2, hbwd.1⟩
+        simp only [if_neg hdiag', if_pos hleftTrue,
+          if_neg hleftFalse, if_neg hdiag, if_neg hrightFalse,
+          if_pos hbwd]
+        calc
+          star (-(U v.2 u.2)) =
+              -star (U v.2 u.2) := by simp
+          _ = -((Matrix.conjTranspose U) u.2 v.2) :=
+            congrArg (fun z : ℂ => -z) (hstar u.2 v.2)
+      · have hleftFalse :
+            ¬ (q = e.1 ∧ p = e.2) := by
+          intro h
+          exact hbwd ⟨h.2, h.1⟩
+        have hleftFalse' :
+            ¬ (q = e.2 ∧ p = e.1) := by
+          intro h
+          exact hfwd ⟨h.2, h.1⟩
+        simp only [if_neg hdiag', if_neg hleftFalse,
+          if_neg hleftFalse', if_neg hdiag, if_neg hfwd,
+          if_neg hbwd]
+        simp
+private theorem matrix_list_sum_hermitian
+    {ι : Type*} (xs : List (Matrix ι ι ℂ))
+    (hxs : ∀ M ∈ xs, Matrix.conjTranspose M = M) :
+    Matrix.conjTranspose xs.sum = xs.sum := by
+  induction xs with
+  | nil =>
+      simp
+  | cons M xs ih =>
+      have hM := hxs M (by simp)
+      have htail : ∀ X ∈ xs, Matrix.conjTranspose X = X := by
+        intro X hX
+        exact hxs X (by simp [hX])
+      simp only [List.sum_cons, Matrix.conjTranspose_add,
+        hM, ih htail]
+
+/-- The sum of all oriented face-side transports is Hermitian. -/
+theorem realAxisMultiEdgeAdjacency_hermitian
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.conjTranspose
+      (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) =
+    realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide := by
+  classical
+  unfold realAxisMultiEdgeAdjacency
+  apply matrix_list_sum_hermitian
+  intro M hM
+  unfold realAxisMultiEdgeSideBlocks at hM
+  rcases List.mem_flatMap.mp hM with ⟨f, hf, hside⟩
+  have hside' :
+      M = realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0 ∨
+      M = realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1 ∨
+      M = realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2 := by
+    simpa only [List.mem_cons, List.not_mem_nil, or_false] using hside
+  rcases hside' with h | h | h
+  · rw [h]
+    exact realAxisFaceSideBlock_hermitian m
+      angleOfSide axisOfFaceSide f hf 0
+  · rw [h]
+    exact realAxisFaceSideBlock_hermitian m
+      angleOfSide axisOfFaceSide f hf 1
+  · rw [h]
+    exact realAxisFaceSideBlock_hermitian m
+      angleOfSide axisOfFaceSide f hf 2
+
+/-- The occurrence-degree diagonal is Hermitian. -/
+theorem realAxisMultiEdgeDiagonal_hermitian (m : ℕ) :
+    Matrix.conjTranspose (realAxisMultiEdgeDiagonal m) =
+      realAxisMultiEdgeDiagonal m := by
+  classical
+  ext u v
+  by_cases huv : u = v
+  · subst v
+    simp [realAxisMultiEdgeDiagonal, Matrix.conjTranspose_apply]
+  · have hvu : v ≠ u := fun h => huv h.symm
+    simp [realAxisMultiEdgeDiagonal, huv, hvu,
+      Matrix.conjTranspose_apply]
+
+/-- The arbitrary-axis multiedge operator is Hermitian. -/
+theorem realAxisMultiEdgeOperator_hermitian
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.conjTranspose
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide) =
+    realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide := by
+  unfold realAxisMultiEdgeOperator
+  rw [Matrix.conjTranspose_add,
+    realAxisMultiEdgeDiagonal_hermitian,
+    realAxisMultiEdgeAdjacency_hermitian]
+
+/-- Every natural power of the multiedge operator is Hermitian. -/
+theorem realAxisMultiEdgeOperator_pow_hermitian
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (n : ℕ) :
+    Matrix.conjTranspose
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n) =
+    realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n := by
+  induction n with
+  | zero =>
+      simp
+  | succ n ih =>
+      calc
+        Matrix.conjTranspose
+            (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^
+              (n + 1)) =
+            Matrix.conjTranspose
+              (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide *
+                realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n) := by
+          rw [pow_succ']
+        _ =
+            Matrix.conjTranspose
+                (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n) *
+              Matrix.conjTranspose
+                (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide) :=
+          Matrix.conjTranspose_mul _ _
+        _ =
+            realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n *
+              realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide := by
+          rw [ih, realAxisMultiEdgeOperator_hermitian]
+        _ =
+            realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^
+              (n + 1) := by
+          rw [pow_succ]
+
 end EvgenyTheorem
