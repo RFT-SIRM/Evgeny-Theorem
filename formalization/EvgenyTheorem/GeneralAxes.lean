@@ -78,4 +78,46 @@ theorem realAxisRotation_inverse (n : RealAxis3) (θ : ℝ) :
   simpa [realAxisRotation] using
     (su2Rotation_inverse (realAxisPauli n) (realAxisPauli_sq n) θ)
 
+
+/-- The adjoint of a SU(2) rotation about a Hermitian matrix
+is the rotation by the opposite angle. -/
+theorem su2Rotation_conjTranspose_of_hermitian
+    (σ : Matrix C2 C2 ℂ)
+    (hσ : Matrix.conjTranspose σ = σ) (θ : ℝ) :
+    Matrix.conjTranspose (su2Rotation σ θ) =
+      su2Rotation σ (-θ) := by
+  have hσ_entry : ∀ i j : C2, star (σ j i) = σ i j := by
+    intro i j
+    simpa [Matrix.conjTranspose_apply] using
+      congrFun (congrFun hσ i) j
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [su2Rotation, Matrix.conjTranspose_apply, Matrix.smul_apply,
+      Complex.star_def, ← Complex.cos_conj, ← Complex.sin_conj,
+      Complex.conj_ofReal, map_ofNat, neg_div,
+      Complex.cos_neg, Complex.sin_neg, Complex.ofReal_neg,
+      hσ_entry] <;> ring
+
+/-- The adjoint of a real-axis rotation is the rotation by the opposite angle. -/
+theorem realAxisRotation_conjTranspose (n : RealAxis3) (θ : ℝ) :
+    Matrix.conjTranspose (realAxisRotation n θ) =
+      realAxisRotation n (-θ) := by
+  simpa [realAxisRotation] using
+    su2Rotation_conjTranspose_of_hermitian
+      (realAxisPauli n) (realAxisPauli_hermitian n) θ
+
+/-- A rotation about any real unit axis is unitary on the right. -/
+theorem realAxisRotation_unitary (n : RealAxis3) (θ : ℝ) :
+    realAxisRotation n θ *
+      Matrix.conjTranspose (realAxisRotation n θ) = 1 := by
+  rw [realAxisRotation_conjTranspose]
+  exact realAxisRotation_inverse n θ
+
+/-- A rotation about any real unit axis is unitary on the left. -/
+theorem realAxisRotation_unitary_left (n : RealAxis3) (θ : ℝ) :
+    Matrix.conjTranspose (realAxisRotation n θ) *
+      realAxisRotation n θ = 1 := by
+  rw [realAxisRotation_conjTranspose]
+  simpa [neg_neg] using realAxisRotation_inverse n (-θ)
+
 end EvgenyTheorem
