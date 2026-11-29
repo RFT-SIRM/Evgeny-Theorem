@@ -1741,4 +1741,278 @@ theorem realAxisMultiEdgeDiagonal_trace_sq
   intro v hv
   rw [Complex.ofReal_pow]
 
+
+private def pdegCopyA (m : ℕ) (q : Point) : ℕ :=
+  if q ∈ (vertexOrder m).toFinset then pdeg m q else 0
+
+private def pdegCopyB (m : ℕ) (q : Point) : ℕ :=
+  if 2 ^ m ≤ q.1 ∧
+      (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset then
+    pdeg m (q.1 - 2 ^ m, q.2) else 0
+
+private def pdegCopyC (m : ℕ) (q : Point) : ℕ :=
+  if 2 ^ m ≤ q.2 ∧
+      (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset then
+    pdeg m (q.1, q.2 - 2 ^ m) else 0
+
+private theorem pdeg_corner_O (m : ℕ) :
+    pdeg m (0, 0) = 2 := by
+  rw [← realAxisMultiEdgeDegree_eq_pdeg m (0, 0) (corner00_mem m)]
+  exact realAxisMultiEdgeDegree_corner_O m
+
+private theorem pdeg_corner_X (m : ℕ) :
+    pdeg m (2 ^ m, 0) = 2 := by
+  rw [← realAxisMultiEdgeDegree_eq_pdeg m
+    (2 ^ m, 0) (cornerX_mem m)]
+  exact realAxisMultiEdgeDegree_corner_X m
+
+private theorem pdeg_corner_Y (m : ℕ) :
+    pdeg m (0, 2 ^ m) = 2 := by
+  rw [← realAxisMultiEdgeDegree_eq_pdeg m
+    (0, 2 ^ m) (cornerY_mem m)]
+  exact realAxisMultiEdgeDegree_corner_Y m
+
+private theorem pdeg_square_copy_A (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (pdegCopyA m q) ^ 2) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+  rw [sum_succ_A]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp [pdegCopyA, hq]
+  · intro q hq hnot
+    simp [pdegCopyA, hnot]
+
+private theorem pdeg_square_copy_B (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (pdegCopyB m q) ^ 2) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+  rw [sum_succ_B]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp only [shiftPoint]
+    have hle : 2 ^ m ≤ q.1 + 2 ^ m := by omega
+    have hsub : q.1 + 2 ^ m - 2 ^ m = q.1 := by omega
+    simp [pdegCopyB, hle, hsub, hq]
+  · intro q hq hnot
+    by_cases hle : 2 ^ m ≤ q.1
+    · by_cases hmem :
+          (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+      · exfalso
+        apply hnot
+        rw [Finset.mem_image]
+        refine ⟨(q.1 - 2 ^ m, q.2), hmem, ?_⟩
+        simp only [shiftPoint]
+        ext <;> simp; omega
+      · simp [pdegCopyB, hle, hmem]
+    · simp [pdegCopyB, hle]
+
+private theorem pdeg_square_copy_C (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (pdegCopyC m q) ^ 2) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+  rw [sum_succ_C]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp only [shiftPoint]
+    have hle : 2 ^ m ≤ q.2 + 2 ^ m := by omega
+    have hsub : q.2 + 2 ^ m - 2 ^ m = q.2 := by omega
+    simp [pdegCopyC, hle, hsub, hq]
+  · intro q hq hnot
+    by_cases hle : 2 ^ m ≤ q.2
+    · by_cases hmem :
+          (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+      · exfalso
+        apply hnot
+        rw [Finset.mem_image]
+        refine ⟨(q.1, q.2 - 2 ^ m), hmem, ?_⟩
+        simp only [shiftPoint]
+        ext <;> simp; omega
+      · simp [pdegCopyC, hle, hmem]
+    · simp [pdegCopyC, hle]
+
+private theorem pdeg_square_cross_AB (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      pdegCopyA m q * pdegCopyB m q) = 4 := by
+  classical
+  let s : ℕ := 2 ^ m
+  have hcorner : (s, 0) ∈ (vertexOrder (m + 1)).toFinset := by
+    apply V_subset_succ
+    exact List.mem_toFinset.mpr (by simpa [s] using cornerX_mem m)
+  rw [Finset.sum_eq_single (s, 0)]
+  · have hA : pdegCopyA m (s, 0) = 2 := by
+      simp [pdegCopyA, s, pdeg_corner_X, cornerX_mem]
+    have hB : pdegCopyB m (s, 0) = 2 := by
+      simp [pdegCopyB, s, pdeg_corner_O, corner00_mem]
+    simp [hA, hB]
+  · intro q hq hne
+    by_cases ha : q ∈ (vertexOrder m).toFinset
+    · by_cases hle : s ≤ q.1
+      · by_cases hmem :
+            (q.1 - s, q.2) ∈ (vertexOrder m).toFinset
+        · have hbound : q.1 + q.2 ≤ s := by
+            simpa [s] using
+              vertexOrder_sum_le m q (List.mem_toFinset.mp ha)
+          have hcoord : q = (s, 0) := by
+            rcases q with ⟨x, y⟩
+            apply Prod.ext <;> omega
+          exact (hne hcoord).elim
+        · simp [pdegCopyA, pdegCopyB, ha, s, hle, hmem]
+      · simp [pdegCopyA, pdegCopyB, ha, s, hle]
+    · simp [pdegCopyA, ha]
+  · intro hnot
+    exact (hnot hcorner).elim
+
+private theorem pdeg_square_cross_AC (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      pdegCopyA m q * pdegCopyC m q) = 4 := by
+  classical
+  let s : ℕ := 2 ^ m
+  have hcorner : (0, s) ∈ (vertexOrder (m + 1)).toFinset := by
+    apply V_subset_succ
+    exact List.mem_toFinset.mpr (by simpa [s] using cornerY_mem m)
+  rw [Finset.sum_eq_single (0, s)]
+  · have hA : pdegCopyA m (0, s) = 2 := by
+      simp [pdegCopyA, s, pdeg_corner_Y, cornerY_mem]
+    have hC : pdegCopyC m (0, s) = 2 := by
+      simp [pdegCopyC, s, pdeg_corner_O, corner00_mem]
+    simp [hA, hC]
+  · intro q hq hne
+    by_cases ha : q ∈ (vertexOrder m).toFinset
+    · by_cases hle : s ≤ q.2
+      · by_cases hmem :
+            (q.1, q.2 - s) ∈ (vertexOrder m).toFinset
+        · have hbound : q.1 + q.2 ≤ s := by
+            simpa [s] using
+              vertexOrder_sum_le m q (List.mem_toFinset.mp ha)
+          have hcoord : q = (0, s) := by
+            rcases q with ⟨x, y⟩
+            apply Prod.ext <;> omega
+          exact (hne hcoord).elim
+        · simp [pdegCopyA, pdegCopyC, ha, s, hle, hmem]
+      · simp [pdegCopyA, pdegCopyC, ha, s, hle]
+    · simp [pdegCopyA, ha]
+  · intro hnot
+    exact (hnot hcorner).elim
+
+private theorem pdeg_square_cross_BC (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      pdegCopyB m q * pdegCopyC m q) = 4 := by
+  classical
+  let s : ℕ := 2 ^ m
+  have hcorner : (s, s) ∈ (vertexOrder (m + 1)).toFinset := by
+    apply List.mem_toFinset.mpr
+    rw [mem_vertexOrder_succ_iff]
+    exact Or.inr (Or.inl
+      (List.mem_map.mpr
+        ⟨(0, s), by simpa [s] using cornerY_mem m, by simp [shiftPoint, s]⟩))
+  rw [Finset.sum_eq_single (s, s)]
+  · have hB : pdegCopyB m (s, s) = 2 := by
+      simp [pdegCopyB, s, pdeg_corner_Y, cornerY_mem]
+    have hC : pdegCopyC m (s, s) = 2 := by
+      simp [pdegCopyC, s, pdeg_corner_X, cornerX_mem]
+    simp [hB, hC]
+  · intro q hq hne
+    by_cases hleB : s ≤ q.1
+    · by_cases hmemB :
+          (q.1 - s, q.2) ∈ (vertexOrder m).toFinset
+      · by_cases hleC : s ≤ q.2
+        · by_cases hmemC :
+              (q.1, q.2 - s) ∈ (vertexOrder m).toFinset
+          · have hbound :
+                (q.1 - s) + q.2 ≤ s := by
+              simpa [s] using
+                vertexOrder_sum_le m (q.1 - s, q.2)
+                  (List.mem_toFinset.mp hmemB)
+            have hcoord : q = (s, s) := by
+              rcases q with ⟨x, y⟩
+              apply Prod.ext <;> omega
+            exact (hne hcoord).elim
+          · simp [pdegCopyB, pdegCopyC, s,
+              hleB, hmemB, hleC, hmemC]
+        · simp [pdegCopyB, pdegCopyC, s, hleB, hmemB, hleC]
+      · simp [pdegCopyB, pdegCopyC, s, hleB, hmemB]
+    · simp [pdegCopyB, pdegCopyC, s, hleB]
+  · intro hnot
+    exact (hnot hcorner).elim
+
+theorem pdeg_square_sum_succ (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (pdeg (m + 1) q) ^ 2) =
+    3 * (∑ q ∈ (vertexOrder m).toFinset,
+      (pdeg m q) ^ 2) + 24 := by
+  classical
+  let S := (vertexOrder (m + 1)).toFinset
+  let A := pdegCopyA m
+  let B := pdegCopyB m
+  let C := pdegCopyC m
+  have hdecomp (q : Point) :
+      pdeg (m + 1) q = A q + B q + C q := by
+    simpa [A, B, C, pdegCopyA, pdegCopyB, pdegCopyC] using
+      pdeg_succ m q
+  have hExpand :
+      (∑ q ∈ S, (A q + B q + C q) ^ 2) =
+        (∑ q ∈ S, (A q) ^ 2) +
+        (∑ q ∈ S, (B q) ^ 2) +
+        (∑ q ∈ S, (C q) ^ 2) +
+        2 * ((∑ q ∈ S, A q * B q) +
+          (∑ q ∈ S, A q * C q) +
+          (∑ q ∈ S, B q * C q)) := by
+    calc
+      _ = ∑ q ∈ S,
+          ((A q) ^ 2 + (B q) ^ 2 + (C q) ^ 2 +
+            2 * (A q * B q + A q * C q + B q * C q)) := by
+        apply Finset.sum_congr rfl
+        intro q hq
+        ring
+      _ = _ := by
+        simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+  have hA :
+      (∑ q ∈ S, (A q) ^ 2) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+    simpa [S, A] using pdeg_square_copy_A m
+  have hB :
+      (∑ q ∈ S, (B q) ^ 2) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+    simpa [S, B] using pdeg_square_copy_B m
+  have hC :
+      (∑ q ∈ S, (C q) ^ 2) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 2 := by
+    simpa [S, C] using pdeg_square_copy_C m
+  have hAB :
+      (∑ q ∈ S, A q * B q) = 4 := by
+    simpa [S, A, B] using pdeg_square_cross_AB m
+  have hAC :
+      (∑ q ∈ S, A q * C q) = 4 := by
+    simpa [S, A, C] using pdeg_square_cross_AC m
+  have hBC :
+      (∑ q ∈ S, B q * C q) = 4 := by
+    simpa [S, B, C] using pdeg_square_cross_BC m
+  calc
+    _ = ∑ q ∈ S, (A q + B q + C q) ^ 2 := by
+      apply Finset.sum_congr rfl
+      intro q hq
+      rw [hdecomp q]
+    _ = (∑ q ∈ S, (A q) ^ 2) +
+        (∑ q ∈ S, (B q) ^ 2) +
+        (∑ q ∈ S, (C q) ^ 2) +
+        2 * ((∑ q ∈ S, A q * B q) +
+          (∑ q ∈ S, A q * C q) +
+          (∑ q ∈ S, B q * C q)) := hExpand
+    _ = 3 * (∑ q ∈ (vertexOrder m).toFinset,
+          (pdeg m q) ^ 2) + 24 := by
+      rw [hA, hB, hC, hAB, hAC, hBC]
+      ring
+
+theorem pdeg_square_sum_closed_form (m : ℕ) :
+    (∑ q ∈ (vertexOrder m).toFinset,
+      (pdeg m q) ^ 2) = 24 * 3 ^ m - 12 := by
+  induction m with
+  | zero =>
+      decide
+  | succ m ih =>
+      rw [pdeg_square_sum_succ, ih, pow_succ]
+      have hpow : 0 < 3 ^ m :=
+        pow_pos (by decide : 0 < (3 : ℕ)) m
+      omega
 end EvgenyTheorem
