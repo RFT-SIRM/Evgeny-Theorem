@@ -14,6 +14,106 @@ def realAxisFaceSideEdge (f : Face) (side : Fin 3) :
   else
     (f.2.2, f.1)
 
+/-- The third vertex of every exact face is one vertical unit above its
+first vertex. -/
+theorem realAxisFace_third_vertex_shape
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) :
+    f.1.1 = f.2.2.1 ∧ f.1.2 + 1 = f.2.2.2 := by
+  induction m generalizing f with
+  | zero =>
+      simp [facesExact] at hf
+      rcases hf with rfl
+      norm_num
+  | succ m ih =>
+      simp [facesExact] at hf
+      rcases hf with hf | hf | hf
+      · rcases hf with ⟨a, b, c, d, e, f, hf, rfl⟩
+        have h := ih ((a, b), (c, d), (e, f)) hf
+        simp [shiftFace, shiftPoint] at h ⊢
+        constructor <;> omega
+      · rcases hf with ⟨a, b, c, d, e, f, hf, rfl⟩
+        have h := ih ((a, b), (c, d), (e, f)) hf
+        simp [shiftFace, shiftPoint] at h ⊢
+        constructor <;> omega
+      · rcases hf with ⟨a, b, c, d, e, f, hf, rfl⟩
+        have h := ih ((a, b), (c, d), (e, f)) hf
+        simp [shiftFace, shiftPoint] at h ⊢
+        constructor <;> omega
+
+/-- Every exact face is the elementary upward unit triangle based at its
+first vertex. -/
+theorem realAxisFace_vertices_shape
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) :
+    f.2.1 = (f.1.1 + 1, f.1.2) ∧
+    f.2.2 = (f.1.1, f.1.2 + 1) := by
+  have h01 := flux_edge_shape m f hf
+  have h02 := realAxisFace_third_vertex_shape m f hf
+  constructor
+  · exact Prod.ext h01.1.symm h01.2.symm
+  · exact Prod.ext h02.1.symm h02.2.symm
+
+
+private theorem realAxisFace_eq_of_base
+    (m : ℕ) {f g : Face}
+    (hf : f ∈ facesExact m) (hg : g ∈ facesExact m)
+    (hbase : f.1 = g.1) : f = g := by
+  have hfs := realAxisFace_vertices_shape m f hf
+  have hgs := realAxisFace_vertices_shape m g hg
+  apply Prod.ext hbase
+  apply Prod.ext
+  · calc
+      f.2.1 = (f.1.1 + 1, f.1.2) := hfs.1
+      _ = (g.1.1 + 1, g.1.2) := by rw [hbase]
+      _ = g.2.1 := hgs.1.symm
+  · calc
+      f.2.2 = (f.1.1, f.1.2 + 1) := hfs.2
+      _ = (g.1.1, g.1.2 + 1) := by rw [hbase]
+      _ = g.2.2 := hgs.2.symm
+
+/-- Equality of oriented face sides determines both the face and side index. -/
+theorem realAxisFaceSideEdge_injective
+    (m : ℕ) {f g : Face}
+    (hf : f ∈ facesExact m) (hg : g ∈ facesExact m)
+    {s t : Fin 3}
+    (h : realAxisFaceSideEdge f s = realAxisFaceSideEdge g t) :
+    f = g ∧ s = t := by
+  have hfs := realAxisFace_vertices_shape m f hf
+  have hgs := realAxisFace_vertices_shape m g hg
+  have htx :=
+    congrArg (fun e : Point × Point => e.1.1) h
+  have hty :=
+    congrArg (fun e : Point × Point => e.1.2) h
+  have hhx :=
+    congrArg (fun e : Point × Point => e.2.1) h
+  have hhy :=
+    congrArg (fun e : Point × Point => e.2.2) h
+  have hst : s = t := by
+    fin_cases s <;> fin_cases t
+    all_goals
+      simp [realAxisFaceSideEdge, hfs.1, hfs.2,
+        hgs.1, hgs.2] at htx hty hhx hhy ⊢ <;> omega
+  subst t
+  have htail := congrArg Prod.fst h
+  have hbase : f.1 = g.1 := by
+    fin_cases s
+    · exact htail
+    · have hx : f.1.1 + 1 = g.1.1 + 1 := by
+        simpa [realAxisFaceSideEdge, hfs.1, hgs.1] using
+          congrArg Prod.fst htail
+      have hy : f.1.2 = g.1.2 := by
+        simpa [realAxisFaceSideEdge, hfs.1, hgs.1] using
+          congrArg Prod.snd htail
+      exact Prod.ext (by omega) hy
+    · have hx : f.1.1 = g.1.1 := by
+        simpa [realAxisFaceSideEdge, hfs.2, hgs.2] using
+          congrArg Prod.fst htail
+      have hy : f.1.2 + 1 = g.1.2 + 1 := by
+        simpa [realAxisFaceSideEdge, hfs.2, hgs.2] using
+          congrArg Prod.snd htail
+      exact Prod.ext hx (by omega)
+  exact ⟨realAxisFace_eq_of_base m hf hg hbase, rfl⟩
+
+
 /-- Every oriented side of an elementary face is an edge of SG(m). -/
 theorem realAxisFaceSideEdge_adjacent
     (m : ℕ) (f : Face) (hf : f ∈ facesExact m) (side : Fin 3) :
@@ -57,6 +157,99 @@ theorem realAxisFaceSideEdges_adjacent
 Occurrences are retained with their face-cycle orientation. -/
 def realAxisAllFaceSideEdges (m : ℕ) : List (Point × Point) :=
   (facesExact m).flatMap realAxisFaceSideEdges
+
+
+private theorem realAxisFaceSideEdges_nodup
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) :
+    (realAxisFaceSideEdges f).Nodup := by
+  have hshape := realAxisFace_vertices_shape m f hf
+  have h01 :
+      realAxisFaceSideEdge f 0 ≠ realAxisFaceSideEdge f 1 := by
+    intro h
+    have hx := congrArg (fun e : Point × Point => e.1.1) h
+    simp [realAxisFaceSideEdge, hshape.1] at hx
+  have h02 :
+      realAxisFaceSideEdge f 0 ≠ realAxisFaceSideEdge f 2 := by
+    intro h
+    have hy := congrArg (fun e : Point × Point => e.1.2) h
+    simp [realAxisFaceSideEdge, hshape.2] at hy
+  have h12 :
+      realAxisFaceSideEdge f 1 ≠ realAxisFaceSideEdge f 2 := by
+    intro h
+    have hx := congrArg (fun e : Point × Point => e.1.1) h
+    simp [realAxisFaceSideEdge, hshape.1, hshape.2] at hx
+  change List.Nodup
+    [realAxisFaceSideEdge f 0,
+     realAxisFaceSideEdge f 1,
+     realAxisFaceSideEdge f 2]
+  simp only [List.nodup_cons]
+  constructor
+  · simpa using (not_or.mpr ⟨h01, h02⟩)
+  · constructor
+    · simpa only [List.mem_singleton] using h12
+    · simp
+
+private theorem facesExact_nodup (m : ℕ) :
+    (facesExact m).Nodup := by
+  have hflux :
+      List.Pairwise (fun e₁ e₂ : Point × Point => e₁ ≠ e₂)
+        (fluxEdges m) :=
+    List.nodup_iff_pairwise_ne.mp (fluxEdges_nodup m)
+  have hpair :
+      List.Pairwise
+        (fun f g : Face => fluxEdge f ≠ fluxEdge g)
+        (facesExact m) := by
+    simpa only [fluxEdges, List.pairwise_map] using hflux
+  exact List.nodup_iff_pairwise_ne.mpr <|
+    hpair.imp (by
+      intro f g hne hEq
+      exact hne (congrArg fluxEdge hEq))
+
+private theorem flatMap_faceSides_nodup
+    (m : ℕ) (l : List Face) (hl : l.Nodup)
+    (hvalid : ∀ f ∈ l, f ∈ facesExact m) :
+    (l.flatMap realAxisFaceSideEdges).Nodup := by
+  induction l with
+  | nil =>
+      simp
+  | cons f fs ih =>
+      have hnd := List.nodup_cons.mp hl
+      have hf := hvalid f (by simp)
+      have htail : ∀ g ∈ fs, g ∈ facesExact m := by
+        intro g hg
+        exact hvalid g (by simp [hg])
+      rw [List.flatMap_cons, List.nodup_append]
+      refine ⟨realAxisFaceSideEdges_nodup m f hf,
+        ih hnd.2 htail, ?_⟩
+      intro e he z hz hEq
+      have he' : ∃ s : Fin 3, e = realAxisFaceSideEdge f s := by
+        simp [realAxisFaceSideEdges] at he
+        rcases he with he | he | he
+        · exact ⟨0, he⟩
+        · exact ⟨1, he⟩
+        · exact ⟨2, he⟩
+      rcases List.mem_flatMap.mp hz with ⟨g, hg, hgz⟩
+      have hgvalid := htail g hg
+      have hfg : f ≠ g := by
+        intro h
+        subst g
+        exact hnd.1 hg
+      have hgz' : ∃ t : Fin 3, z = realAxisFaceSideEdge g t := by
+        simp [realAxisFaceSideEdges] at hgz
+        rcases hgz with h | h | h
+        · exact ⟨0, h⟩
+        · exact ⟨1, h⟩
+        · exact ⟨2, h⟩
+      rcases he' with ⟨s, rfl⟩
+      rcases hgz' with ⟨t, rfl⟩
+      exact hfg (realAxisFaceSideEdge_injective m hf hgvalid hEq).1
+
+/-- Every oriented face-side occurrence in the multiedge inventory is unique. -/
+theorem realAxisAllFaceSideEdges_nodup (m : ℕ) :
+    (realAxisAllFaceSideEdges m).Nodup := by
+  unfold realAxisAllFaceSideEdges
+  exact flatMap_faceSides_nodup m (facesExact m)
+    (facesExact_nodup m) (by intro f hf; exact hf)
 
 /-- Flattening all face-side occurrences gives exactly three entries per face. -/
 theorem realAxisFaceSideEdges_flatMap_length (l : List Face) :
