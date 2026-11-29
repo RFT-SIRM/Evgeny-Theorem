@@ -4538,4 +4538,139 @@ theorem realAxisCentralDownCycle_trace
       1 angleOfSide axisOfFaceSide fB fA fC
       hfB hfA hfC 2 1 0 h01 h12 h20
 
+
+/-- The three upward unit faces surrounding the downward face
+inside a parent face. -/
+def realAxisFaceChild (f : Face) (i : Fin 3) : Face :=
+  if i = 0 then
+    (((2 * f.1.1, 2 * f.1.2),
+      (2 * f.1.1 + 1, 2 * f.1.2),
+      (2 * f.1.1, 2 * f.1.2 + 1)) : Face)
+  else if i = 1 then
+    (((2 * f.1.1 + 1, 2 * f.1.2),
+      (2 * f.1.1 + 2, 2 * f.1.2),
+      (2 * f.1.1 + 1, 2 * f.1.2 + 1)) : Face)
+  else
+    (((2 * f.1.1, 2 * f.1.2 + 1),
+      (2 * f.1.1 + 1, 2 * f.1.2 + 1),
+      (2 * f.1.1, 2 * f.1.2 + 2)) : Face)
+
+/-- Child-face construction commutes with translations when the
+translation vector is doubled. -/
+theorem realAxisFaceChild_shift
+    (s dx dy : ℕ) (f : Face) (i : Fin 3) :
+    realAxisFaceChild (shiftFace s dx dy f) i =
+      shiftFace (2 * s) dx dy (realAxisFaceChild f i) := by
+  fin_cases i <;> ext <;>
+    simp [realAxisFaceChild, shiftFace, shiftPoint] <;> ring
+
+/-- Inclusion of an unshifted face list into the next level. -/
+private theorem realAxisFacesExact_copyA
+    (n : ℕ) {g : Face} (hg : g ∈ facesExact n) :
+    g ∈ facesExact (n + 1) := by
+  simp only [facesExact, List.mem_append, List.mem_map]
+  exact Or.inl (Or.inl
+    ⟨g, hg, by rw [shiftFace_zero']⟩)
+
+/-- Inclusion of the horizontally shifted face list into the next level. -/
+private theorem realAxisFacesExact_copyB
+    (n : ℕ) {g : Face} (hg : g ∈ facesExact n) :
+    shiftFace (2 ^ n) 1 0 g ∈ facesExact (n + 1) := by
+  simp only [facesExact, List.mem_append, List.mem_map]
+  exact Or.inl (Or.inr ⟨g, hg, rfl⟩)
+
+/-- Inclusion of the vertically shifted face list into the next level. -/
+private theorem realAxisFacesExact_copyC
+    (n : ℕ) {g : Face} (hg : g ∈ facesExact n) :
+    shiftFace (2 ^ n) 0 1 g ∈ facesExact (n + 1) := by
+  simp only [facesExact, List.mem_append, List.mem_map]
+  exact Or.inr ⟨g, hg, rfl⟩
+
+/-- Every child face of a level-m face belongs to the exact
+face list at level m+1. -/
+theorem realAxisFaceChild_mem
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) (i : Fin 3) :
+    realAxisFaceChild f i ∈ facesExact (m + 1) := by
+  induction m generalizing f with
+  | zero =>
+      simp [facesExact] at hf
+      rcases hf with rfl
+      fin_cases i <;> decide
+  | succ m ih =>
+      simp only [facesExact, List.mem_append, List.mem_map] at hf
+      rcases hf with
+        (⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩) |
+        ⟨g, hg, rfl⟩
+      · have hc := ih g hg
+        rw [realAxisFaceChild_shift, shiftFace_zero']
+        exact realAxisFacesExact_copyA (m + 1) hc
+      · have hc := ih g hg
+        rw [realAxisFaceChild_shift]
+        have hs : 2 * 2 ^ m = 2 ^ (m + 1) := by
+          rw [pow_succ]
+          ring
+        rw [hs]
+        exact realAxisFacesExact_copyB (m + 1) hc
+      · have hc := ih g hg
+        rw [realAxisFaceChild_shift]
+        have hs : 2 * 2 ^ m = 2 ^ (m + 1) := by
+          rw [pow_succ]
+          ring
+        rw [hs]
+        exact realAxisFacesExact_copyC (m + 1) hc
+
+/-- The three sides facing the central downward triangular hole
+form a directed cycle for every parent face and every level. -/
+theorem realAxisDownFaceSideBlocks_cycle_trace
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) :
+    Matrix.trace
+      (realAxisFaceSideBlock (m + 1) angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 1) 2 *
+       realAxisFaceSideBlock (m + 1) angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 0) 1 *
+       realAxisFaceSideBlock (m + 1) angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 2) 0) =
+    - Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 1) 2 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 0) 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 2) 0) := by
+  let fA : Face := realAxisFaceChild f 0
+  let fB : Face := realAxisFaceChild f 1
+  let fC : Face := realAxisFaceChild f 2
+  have hfA : fA ∈ facesExact (m + 1) := by
+    simpa [fA] using realAxisFaceChild_mem m f hf 0
+  have hfB : fB ∈ facesExact (m + 1) := by
+    simpa [fB] using realAxisFaceChild_mem m f hf 1
+  have hfC : fC ∈ facesExact (m + 1) := by
+    simpa [fC] using realAxisFaceChild_mem m f hf 2
+  have h2_ne0 : (2 : Fin 3) ≠ (0 : Fin 3) := by decide
+  have h2_ne1 : (2 : Fin 3) ≠ (1 : Fin 3) := by decide
+  have h1_ne0 : (1 : Fin 3) ≠ (0 : Fin 3) := by decide
+  have h01 :
+      (realAxisFaceSideEdge fB 2).2 =
+        (realAxisFaceSideEdge fA 1).1 := by
+    simp [realAxisFaceSideEdge, fA, fB, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  have h12 :
+      (realAxisFaceSideEdge fA 1).2 =
+        (realAxisFaceSideEdge fC 0).1 := by
+    simp [realAxisFaceSideEdge, fA, fC, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  have h20 :
+      (realAxisFaceSideEdge fC 0).2 =
+        (realAxisFaceSideEdge fB 2).1 := by
+    simp [realAxisFaceSideEdge, fB, fC, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  simpa [fA, fB, fC] using
+    realAxisFaceSideBlocks_directed_cycle_trace
+      (m + 1) angleOfSide axisOfFaceSide
+      fB fA fC hfB hfA hfC 2 1 0 h01 h12 h20
+
+
 end EvgenyTheorem
