@@ -113,4 +113,127 @@ theorem realAxisFaceSideRotation_reverse
   exact realAxisRotation_conjTranspose
     (axisOfFaceSide f side) (angleOfSide side)
 
+
+/-- The geometric point underlying a spinful graph vertex. -/
+def realAxisHilbertPoint {m : ℕ} (u : HilbertIndex m) : Point :=
+  (u.1.1.1, u.1.1.2)
+
+/-- Every oriented face side has distinct endpoints. -/
+theorem realAxisFaceSideEdge_ne
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) (side : Fin 3) :
+    (realAxisFaceSideEdge f side).1 ≠
+      (realAxisFaceSideEdge f side).2 := by
+  intro h
+  have hadj := realAxisFaceSideEdge_adjacent m f hf side
+  have hloop :
+      EdgeB m
+        (realAxisFaceSideEdge f side).2.1
+        (realAxisFaceSideEdge f side).2.2
+        (realAxisFaceSideEdge f side).2.1
+        (realAxisFaceSideEdge f side).2.2 = true := by
+    simpa [h] using hadj
+  have hfalse :
+      EdgeB m
+        (realAxisFaceSideEdge f side).2.1
+        (realAxisFaceSideEdge f side).2.2
+        (realAxisFaceSideEdge f side).2.1
+        (realAxisFaceSideEdge f side).2.2 = false :=
+    EdgeB_irrefl m
+      (realAxisFaceSideEdge f side).2.1
+      (realAxisFaceSideEdge f side).2.2
+  rw [hfalse] at hloop
+  cases hloop
+
+/-- The matrix contribution of one directed face-side occurrence.
+
+The block from the directed tail to the head is `-U`; the reverse block
+is `-Uᴴ`. Distinct face-side occurrences remain distinct summands even
+when they have the same geometric endpoints. -/
+noncomputable def realAxisFaceSideBlock
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (side : Fin 3) :
+    Matrix (HilbertIndex m) (HilbertIndex m) ℂ := by
+  classical
+  exact fun u v =>
+    let e := realAxisFaceSideEdge f side
+    let U := realAxisFaceSideRotation angleOfSide axisOfFaceSide f side
+    if realAxisHilbertPoint u = realAxisHilbertPoint v then
+      0
+    else if realAxisHilbertPoint u = e.1 ∧
+        realAxisHilbertPoint v = e.2 then
+      -(U u.2 v.2)
+    else if realAxisHilbertPoint u = e.2 ∧
+        realAxisHilbertPoint v = e.1 then
+      -((Matrix.conjTranspose U) u.2 v.2)
+    else
+      0
+
+/-- A single directed face-side block has zero diagonal. -/
+theorem realAxisFaceSideBlock_diagonal
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (side : Fin 3) (u : HilbertIndex m) :
+    realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side u u = 0 := by
+  simp [realAxisFaceSideBlock]
+
+/-- The list of all directed face-side matrix contributions.
+This is a list, not a set: repeated geometric edges are deliberately retained. -/
+noncomputable def realAxisMultiEdgeSideBlocks
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    List (Matrix (HilbertIndex m) (HilbertIndex m) ℂ) :=
+  (facesExact m).flatMap fun f =>
+    [ realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0
+    , realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1
+    , realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2 ]
+
+/-- Number of incident face-side occurrences at a geometric vertex.
+This is the degree in the occurrence multigraph; parallel occurrences count separately. -/
+def realAxisMultiEdgeDegree (m : ℕ) (p : Point) : ℕ :=
+  ((realAxisAllFaceSideEdges m).filter
+    (fun e => decide (e.1 = p ∨ e.2 = p))).length
+
+/-- Diagonal degree matrix of the occurrence multigraph. -/
+noncomputable def realAxisMultiEdgeDiagonal
+    (m : ℕ) :
+    Matrix (HilbertIndex m) (HilbertIndex m) ℂ := by
+  classical
+  exact fun u v =>
+    if u = v then
+      Complex.ofReal (realAxisMultiEdgeDegree m (realAxisHilbertPoint u))
+    else
+      0
+
+/-- Sum of all directed face-side contributions.
+If several face sides connect the same pair of vertices, all their
+transport matrices are added, with their individual orientations. -/
+noncomputable def realAxisMultiEdgeAdjacency
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix (HilbertIndex m) (HilbertIndex m) ℂ :=
+  (realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).sum
+
+/-- The general three-edge-per-face connection operator on the
+occurrence multigraph: incidence-degree diagonal plus all directed
+face-side transport contributions. -/
+noncomputable def realAxisMultiEdgeOperator
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix (HilbertIndex m) (HilbertIndex m) ℂ :=
+  realAxisMultiEdgeDiagonal m +
+    realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide
+
+/-- The diagonal matrix has the prescribed occurrence-degree entries. -/
+theorem realAxisMultiEdgeDiagonal_apply
+    (m : ℕ) (u : HilbertIndex m) :
+    realAxisMultiEdgeDiagonal m u u =
+      Complex.ofReal (realAxisMultiEdgeDegree m (realAxisHilbertPoint u)) := by
+  simp [realAxisMultiEdgeDiagonal]
+
 end EvgenyTheorem
