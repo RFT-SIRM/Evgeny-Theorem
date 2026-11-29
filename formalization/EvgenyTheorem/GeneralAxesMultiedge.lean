@@ -236,4 +236,64 @@ theorem realAxisMultiEdgeDiagonal_apply
       Complex.ofReal (realAxisMultiEdgeDegree m (realAxisHilbertPoint u)) := by
   simp [realAxisMultiEdgeDiagonal]
 
+
+/-- The sum of all face-side contributions has zero diagonal.
+This holds for arbitrary angles and arbitrary real unit axes. -/
+theorem realAxisMultiEdgeAdjacency_diagonal
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (u : HilbertIndex m) :
+    realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide u u = 0 := by
+  classical
+  have hlist : ∀ l : List Face,
+      (l.flatMap (fun f =>
+        [ realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0
+        , realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1
+        , realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2
+        ])).sum u u = 0 := by
+    intro l
+    induction l with
+    | nil =>
+        simp
+    | cons f fs ih =>
+        rw [List.flatMap_cons, List.sum_append]
+        simp [realAxisFaceSideBlock_diagonal, ih]
+  simpa [realAxisMultiEdgeAdjacency, realAxisMultiEdgeSideBlocks] using
+    hlist (facesExact m)
+
+/-- The diagonal of the full multiedge operator is exactly the
+occurrence-multigraph degree, independently of all rotation parameters. -/
+theorem realAxisMultiEdgeOperator_diagonal
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (u : HilbertIndex m) :
+    realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide u u =
+      Complex.ofReal
+        (realAxisMultiEdgeDegree m (realAxisHilbertPoint u)) := by
+  simp [realAxisMultiEdgeOperator, realAxisMultiEdgeDiagonal,
+    realAxisMultiEdgeAdjacency_diagonal]
+
+/-- The trace of the multiedge operator is the sum of its
+occurrence-multigraph degrees over the spinful Hilbert space. -/
+theorem realAxisMultiEdgeOperator_trace
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide) =
+    ∑ u : HilbertIndex m,
+      Complex.ofReal
+        (realAxisMultiEdgeDegree m (realAxisHilbertPoint u)) := by
+  classical
+  letI : Finite (Vertex m) :=
+    Finite.of_injective Subtype.val Subtype.val_injective
+  letI : Fintype (Vertex m) := Fintype.ofFinite (Vertex m)
+  letI : Finite (HilbertIndex m) := inferInstance
+  letI : Fintype (HilbertIndex m) :=
+    Fintype.ofFinite (HilbertIndex m)
+  simp [Matrix.trace, realAxisMultiEdgeOperator_diagonal]
+
+
 end EvgenyTheorem
