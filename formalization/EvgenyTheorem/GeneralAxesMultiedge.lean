@@ -2414,6 +2414,192 @@ private theorem realAxisFaceSideBlock_spinBlock
     intro v w
     simpa [B, U, realAxisFaceSideRotation] using hblock v w⟩
 
+theorem realAxisFaceSideBlock_square_spinBlock_diagonal
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) (side : Fin 3) :
+    ∃ a b : Vertex m,
+      vpt a = (realAxisFaceSideEdge f side).1 ∧
+      vpt b = (realAxisFaceSideEdge f side).2 ∧
+      a ≠ b ∧
+      ∀ v : Vertex m,
+        spinBlock
+          (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side *
+           realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side) v v =
+          if v = a then 1 else if v = b then 1 else 0 := by
+  classical
+  let e := realAxisFaceSideEdge f side
+  let U := realAxisFaceSideRotation angleOfSide axisOfFaceSide f side
+  let B := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side
+  obtain ⟨a, b, ha, hb, hab, hB⟩ :=
+    realAxisFaceSideBlock_spinBlock m angleOfSide
+      axisOfFaceSide f hf side
+  have hba : b ≠ a := Ne.symm hab
+  have hunitary : U * Matrix.conjTranspose U = 1 := by
+    simpa [U] using
+      realAxisFaceSideRotation_unitary angleOfSide axisOfFaceSide f side
+  have hunitaryLeft : Matrix.conjTranspose U * U = 1 := by
+    simpa [U, realAxisFaceSideRotation] using
+      realAxisRotation_unitary_left
+        (axisOfFaceSide f side) (angleOfSide side)
+  have hdiag (v : Vertex m) :
+      spinBlock (B * B) v v =
+        if v = a then (1 : Matrix C2 C2 ℂ)
+        else if v = b then 1 else 0 := by
+    rw [spinBlock_mul]
+    by_cases hva : v = a
+    · subst v
+      rw [Finset.sum_eq_single b]
+      · have hAb : spinBlock B a b = -U := by
+          simpa [hab] using hB a b
+        have hBa : spinBlock B b a =
+            -Matrix.conjTranspose U := by
+          simpa [hab] using hB b a
+        rw [hAb, hBa]
+        calc
+          (-U) * (-Matrix.conjTranspose U) =
+              U * Matrix.conjTranspose U := by noncomm_ring
+          _ = if a = a then (1 : Matrix C2 C2 ℂ)
+                else if a = b then 1 else 0 := by
+            simp [hunitary, hab]
+      · intro x hx hxb
+        have hleft : spinBlock B a x = 0 := by
+          rw [hB a x]
+          simp [hxb, hab]
+        have hright : spinBlock B x a = 0 := by
+          rw [hB x a]
+          simp [hxb, hab]
+        rw [hleft, hright]
+        simp
+      · intro hnot
+        exact (hnot (Finset.mem_univ b)).elim
+    · by_cases hvb : v = b
+      · subst v
+        rw [Finset.sum_eq_single a]
+        · have hBa : spinBlock B b a =
+            -Matrix.conjTranspose U := by
+              simpa [hab] using hB b a
+          have hAb : spinBlock B a b = -U := by
+            simpa [hab] using hB a b
+          rw [hBa, hAb]
+          calc
+            (-Matrix.conjTranspose U) * (-U) =
+                Matrix.conjTranspose U * U := by noncomm_ring
+            _ = if b = a then (1 : Matrix C2 C2 ℂ)
+                  else if b = b then 1 else 0 := by
+              simp [hunitaryLeft, hba]
+        · intro x hx hxa
+          have hleft : spinBlock B b x = 0 := by
+            rw [hB b x]
+            simp [hxa, hba]
+          have hright : spinBlock B x b = 0 := by
+            rw [hB x b]
+            simp [hxa, hba]
+          rw [hleft, hright]
+          simp
+        · intro hnot
+          exact (hnot (Finset.mem_univ a)).elim
+      · simp only [if_neg hva, if_neg hvb]
+        have hleft : ∀ x : Vertex m, spinBlock B v x = 0 := by
+          intro x
+          rw [hB v x]
+          simp [hva, hvb]
+        have hright : ∀ x : Vertex m, spinBlock B x v = 0 := by
+          intro x
+          rw [hB x v]
+          simp [hva, hvb]
+        simp [hleft, hright]
+  exact ⟨a, b, ha, hb, hab, hdiag⟩
+
+theorem realAxisFaceSideBlock_cross_spinBlock_diagonal
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f g : Face)
+    (hf : f ∈ facesExact m) (hg : g ∈ facesExact m)
+    (s t : Fin 3)
+    (hIndex : (f, s) ≠ (g, t))
+    (v : Vertex m) :
+    spinBlock
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f s *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide g t) v v = 0 := by
+  classical
+  let e := realAxisFaceSideEdge f s
+  let z := realAxisFaceSideEdge g t
+  let B := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f s
+  let C := realAxisFaceSideBlock m angleOfSide axisOfFaceSide g t
+  obtain ⟨a, b, ha, hb, hab, hB⟩ :=
+    realAxisFaceSideBlock_spinBlock m angleOfSide
+      axisOfFaceSide f hf s
+  obtain ⟨c, d, hc, hd, hcd, hC⟩ :=
+    realAxisFaceSideBlock_spinBlock m angleOfSide
+      axisOfFaceSide g hg t
+  have hneEdge : e ≠ z := by
+    intro h
+    obtain ⟨hfg, hst⟩ :=
+      realAxisFaceSideEdge_injective m hf hg h
+    exact hIndex (Prod.ext hfg hst)
+  have heMem : e ∈ realAxisAllFaceSideEdges m := by
+    unfold realAxisAllFaceSideEdges
+    apply List.mem_flatMap.mpr
+    refine ⟨f, hf, ?_⟩
+    fin_cases s <;> simp [e, realAxisFaceSideEdges, realAxisFaceSideEdge]
+  have hzMem : z ∈ realAxisAllFaceSideEdges m := by
+    unfold realAxisAllFaceSideEdges
+    apply List.mem_flatMap.mpr
+    refine ⟨g, hg, ?_⟩
+    fin_cases t <;> simp [z, realAxisFaceSideEdges, realAxisFaceSideEdge]
+  have hEdgeNe : e.1 ≠ e.2 := by
+    simpa [e] using realAxisFaceSideEdge_ne m f hf s
+  have hneReverse : e ≠ (z.2, z.1) := by
+    intro hrev
+    have hSame : e.1 = z.2 ∧ e.2 = z.1 :=
+      ⟨congrArg Prod.fst hrev, congrArg Prod.snd hrev⟩
+    have hUnique :=
+      realAxisAllFaceSideEdges_undirected_unique
+        m e z heMem hzMem (Or.inr hSame)
+    apply hEdgeNe
+    calc
+      e.1 = z.2 := hSame.1
+      _ = e.2 := (congrArg Prod.snd hUnique).symm
+  have hneSameVertices : ¬ (a = c ∧ b = d) := by
+    intro h
+    apply hneEdge
+    apply Prod.ext
+    · exact ha.symm.trans ((congrArg vpt h.1).trans hc)
+    · exact hb.symm.trans ((congrArg vpt h.2).trans hd)
+  have hneReverseVertices : ¬ (a = d ∧ b = c) := by
+    intro h
+    apply hneReverse
+    apply Prod.ext
+    · exact ha.symm.trans ((congrArg vpt h.1).trans hd)
+    · exact hb.symm.trans ((congrArg vpt h.2).trans hc)
+  have hterm (x y : Vertex m) :
+      spinBlock (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f s) x y *
+      spinBlock (realAxisFaceSideBlock m angleOfSide axisOfFaceSide g t) y x = 0 := by
+    change spinBlock B x y * spinBlock C y x = 0
+    rw [hB x y, hC y x]
+    by_cases h1 : x = a ∧ y = b
+    · have hForward : ¬ (b = c ∧ a = d) := by
+        intro h
+        exact hneReverseVertices ⟨h.2, h.1⟩
+      have hBackward : ¬ (b = d ∧ a = c) := by
+        intro h
+        exact hneSameVertices ⟨h.2, h.1⟩
+      simp [h1, hForward, hBackward]
+    · by_cases h2 : x = b ∧ y = a
+      · have hForward : ¬ (a = c ∧ b = d) :=
+          hneSameVertices
+        have hBackward : ¬ (a = d ∧ b = c) :=
+          hneReverseVertices
+        simp [h1, h2, hForward, hBackward]
+      · simp [h1, h2]
+  rw [spinBlock_mul]
+  apply Finset.sum_eq_zero
+  intro x hx
+  exact hterm v x
+
 theorem realAxisFaceSideBlock_cross_trace
     (m : ℕ)
     (angleOfSide : Fin 3 → ℝ)
@@ -3298,4 +3484,26 @@ theorem realAxisMultiEdgeDiagonal_trace_cube_closed_form (m : ℕ) :
       _ = 96 * (3 : ℂ) ^ m - 72 := hsumC
   rw [hsumPow]
   ring
+private theorem realAxisMultiEdgeDiagonal_trace_mul_spinBlock
+    (m : ℕ) (Q : Matrix (HilbertIndex m) (HilbertIndex m) ℂ) :
+    Matrix.trace (realAxisMultiEdgeDiagonal m * Q) =
+      ∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+          Matrix.trace (spinBlock Q v v) := by
+  classical
+  letI : Finite (Vertex m) :=
+    Finite.of_injective Subtype.val Subtype.val_injective
+  letI : Fintype (Vertex m) := Fintype.ofFinite (Vertex m)
+  letI : Finite (HilbertIndex m) := inferInstance
+  letI : Fintype (HilbertIndex m) :=
+    Fintype.ofFinite (HilbertIndex m)
+  have hpoint (v : Vertex m) (s : C2) :
+      realAxisHilbertPoint (v, s) = vpt v := rfl
+  simp [Matrix.trace, Matrix.mul_apply,
+    realAxisMultiEdgeDiagonal, HilbertIndex,
+    Fintype.sum_prod_type, spinBlock, Fin.sum_univ_two, hpoint]
+  apply Finset.sum_congr rfl
+  intro v hv
+  ring
+
 end EvgenyTheorem
