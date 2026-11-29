@@ -1,5 +1,6 @@
 import EvgenyTheorem.CornerFaces
 import EvgenyTheorem.GeneralAxesOperator
+import EvgenyTheorem.TraceExpand
 
 namespace EvgenyTheorem
 
@@ -295,5 +296,27 @@ theorem realAxisMultiEdgeOperator_trace
     Fintype.ofFinite (HilbertIndex m)
   simp [Matrix.trace, realAxisMultiEdgeOperator_diagonal]
 
+
+
+/-- Exact ordered trace expansion of every power of the multiedge operator.
+
+The expansion retains the order and multiplicity of every choice between
+the degree matrix and the face-side transport sum. -/
+theorem realAxisMultiEdgeOperator_trace_ordered_expansion
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (p : ℕ) :
+    Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ p) =
+      ((orderedWordExpansion
+          (realAxisMultiEdgeDiagonal m)
+          (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide)
+          p).map Matrix.trace).sum := by
+  simpa only [realAxisMultiEdgeOperator] using
+    (trace_orderedWordExpansion
+      (realAxisMultiEdgeDiagonal m)
+      (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide)
+      p)
 
 end EvgenyTheorem
