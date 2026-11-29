@@ -4213,4 +4213,224 @@ theorem realAxisRotation_trace_three_product
   ring
 
 
+
+/-- The three oriented side blocks of one elementary face compose
+around its directed cycle. -/
+theorem realAxisFaceSideBlocks_cycle_trace
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) :
+    Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2) =
+    - Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2) := by
+  classical
+  let B0 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0
+  let B1 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1
+  let B2 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2
+  let U0 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0
+  let U1 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1
+  let U2 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2
+
+  obtain ⟨a, b, ha, hb, hab, hB0⟩ :=
+    realAxisFaceSideBlock_spinBlock
+      m angleOfSide axisOfFaceSide f hf 0
+  obtain ⟨b', c, hb', hc, hbc, hB1⟩ :=
+    realAxisFaceSideBlock_spinBlock
+      m angleOfSide axisOfFaceSide f hf 1
+  obtain ⟨c', a', hc', ha', hca, hB2⟩ :=
+    realAxisFaceSideBlock_spinBlock
+      m angleOfSide axisOfFaceSide f hf 2
+
+  have hbb : b = b' := by
+    apply vpt_injective m
+    calc
+      vpt b = (realAxisFaceSideEdge f 0).2 := hb
+      _ = (realAxisFaceSideEdge f 1).1 := by rfl
+      _ = vpt b' := hb'.symm
+  subst b'
+
+  have hcc : c = c' := by
+    apply vpt_injective m
+    calc
+      vpt c = (realAxisFaceSideEdge f 1).2 := hc
+      _ = (realAxisFaceSideEdge f 2).1 := by rfl
+      _ = vpt c' := hc'.symm
+  subst c'
+
+  have haa : a = a' := by
+    apply vpt_injective m
+    calc
+      vpt a = (realAxisFaceSideEdge f 0).1 := ha
+      _ = (realAxisFaceSideEdge f 2).2 := by rfl
+      _ = vpt a' := ha'.symm
+  subst a'
+
+  have hba : b ≠ a := hab.symm
+  have hac : a ≠ c := hca.symm
+
+  have hB0' : ∀ v w : Vertex m,
+      spinBlock B0 v w =
+        if v = a ∧ w = b then -U0
+        else if v = b ∧ w = a then -U0.conjTranspose else 0 := by
+    intro v w
+    simpa [B0, U0, realAxisFaceSideRotation] using hB0 v w
+
+  have hB1' : ∀ v w : Vertex m,
+      spinBlock B1 v w =
+        if v = b ∧ w = c then -U1
+        else if v = c ∧ w = b then -U1.conjTranspose else 0 := by
+    intro v w
+    simpa [B1, U1, realAxisFaceSideRotation] using hB1 v w
+
+  have hB2' : ∀ v w : Vertex m,
+      spinBlock B2 v w =
+        if v = c ∧ w = a then -U2
+        else if v = a ∧ w = c then -U2.conjTranspose else 0 := by
+    intro v w
+    simpa [B2, U2, realAxisFaceSideRotation] using hB2 v w
+
+  have hB01 : ∀ v w : Vertex m,
+      spinBlock (B0 * B1) v w =
+        if v = a ∧ w = c then U0 * U1 else 0 := by
+    intro v w
+    rw [spinBlock_mul]
+    by_cases hva : v = a
+    · subst v
+      by_cases hwc : w = c
+      · subst w
+        rw [Finset.sum_eq_single b]
+        · have hleft : spinBlock B0 a b = -U0 := by
+            rw [hB0' a b]
+            simp [hab]
+          have hright : spinBlock B1 b c = -U1 := by
+            rw [hB1' b c]
+            simp [hbc]
+          rw [hleft, hright]
+          simp
+        · intro x hx hxb
+          have hleft : spinBlock B0 a x = 0 := by
+            rw [hB0' a x]
+            simp [hxb, hab]
+          rw [hleft]
+          simp
+        · intro hnot
+          exact (hnot (Finset.mem_univ b)).elim
+      · simp only [true_and, if_neg hwc]
+        apply Finset.sum_eq_zero
+        intro x hx
+        by_cases hxb : x = b
+        · subst x
+          have hright : spinBlock B1 b w = 0 := by
+            rw [hB1' b w]
+            simp [hwc, hbc]
+          rw [hB0' a b, hright]
+          simp [hab]
+        · have hleft : spinBlock B0 a x = 0 := by
+            rw [hB0' a x]
+            simp [hxb, hab]
+          rw [hleft]
+          simp
+    · have hfalse : ¬ (v = a ∧ w = c) := by
+        rintro ⟨hva', _⟩
+        exact hva hva'
+      simp only [if_neg hfalse]
+      apply Finset.sum_eq_zero
+      intro x hx
+      by_cases hvb : v = b
+      · subst v
+        by_cases hxa : x = a
+        · subst x
+          have hleft : spinBlock B0 b a = -U0.conjTranspose := by
+            rw [hB0' b a]
+            simp [hba]
+          have hright : spinBlock B1 a w = 0 := by
+            rw [hB1' a w]
+            simp [hab, hac]
+          rw [hleft, hright]
+          simp
+        · have hleft : spinBlock B0 b x = 0 := by
+            rw [hB0' b x]
+            simp [hba, hxa]
+          rw [hleft]
+          simp
+      · have hleft : spinBlock B0 v x = 0 := by
+          rw [hB0' v x]
+          simp [hva, hvb]
+        rw [hleft]
+        simp
+
+  have hprod : ∀ v w : Vertex m,
+      spinBlock (B0 * B1 * B2) v w =
+        if v = a ∧ w = a then -(U0 * (U1 * U2)) else 0 := by
+    intro v w
+    rw [spinBlock_mul]
+    by_cases hva : v = a
+    · subst v
+      by_cases hwa : w = a
+      · subst w
+        rw [Finset.sum_eq_single c]
+        · have hleft : spinBlock (B0 * B1) a c = U0 * U1 := by
+            rw [hB01 a c]
+            simp
+          have hright : spinBlock B2 c a = -U2 := by
+            rw [hB2' c a]
+            simp [hca]
+          have hvalue :
+              (U0 * U1) * (-U2) = -(U0 * (U1 * U2)) := by
+            noncomm_ring
+          rw [hleft, hright, hvalue]
+          simp
+        · intro x hx hxc
+          have hleft : spinBlock (B0 * B1) a x = 0 := by
+            rw [hB01 a x]
+            simp [hxc]
+          rw [hleft]
+          simp
+        · intro hnot
+          exact (hnot (Finset.mem_univ c)).elim
+      · simp only [true_and, if_neg hwa]
+        apply Finset.sum_eq_zero
+        intro x hx
+        rw [hB01 a x]
+        by_cases hxc : x = c
+        · subst x
+          have hright : spinBlock B2 c w = 0 := by
+            rw [hB2' c w]
+            simp [hwa, hca]
+          rw [hright]
+          simp
+        · simp [hxc]
+    · have hfalse : ¬ (v = a ∧ w = a) := by
+        rintro ⟨hva', _⟩
+        exact hva hva'
+      simp only [if_neg hfalse]
+      apply Finset.sum_eq_zero
+      intro x hx
+      rw [hB01 v x]
+      simp [hva]
+
+  calc
+    Matrix.trace (B0 * B1 * B2) =
+        ∑ v : Vertex m,
+          Matrix.trace (spinBlock (B0 * B1 * B2) v v) := by
+      simp [Matrix.trace, HilbertIndex, Fintype.sum_prod_type, spinBlock]
+    _ = Matrix.trace (-(U0 * (U1 * U2))) := by
+      rw [Finset.sum_eq_single a]
+      · rw [hprod a a]
+        simp
+      · intro v hv hva
+        rw [hprod v v]
+        simp [hva]
+      · intro hnot
+        exact (hnot (Finset.mem_univ a)).elim
+    _ = - Matrix.trace (U0 * U1 * U2) := by
+      rw [Matrix.mul_assoc]
+      simp
+
 end EvgenyTheorem
