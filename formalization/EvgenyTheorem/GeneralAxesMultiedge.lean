@@ -1248,4 +1248,148 @@ theorem realAxisMultiEdgeDegree_eq_pdeg
   rw [realAxisMultiEdgeDegree_sum_closed_form, pdeg_sum_closed_form] at hstrict
   omega
 
+
+/-- Every graph edge between vertices occurs as a side of an exact face.
+Together with `realAxisAllFaceSideEdges_undirected_unique`, this identifies
+the face-side inventory with the undirected edge set of `SG(m)`. -/
+theorem realAxisAllFaceSideEdges_covers_graph_edge
+    (m : ℕ) (p q : Point)
+    (hp : p ∈ vertexOrder m)
+    (hq : q ∈ vertexOrder m)
+    (hEdge : EdgeB m p.1 p.2 q.1 q.2 = true) :
+    ∃ e ∈ realAxisAllFaceSideEdges m,
+      (e.1 = p ∧ e.2 = q) ∨ (e.1 = q ∧ e.2 = p) := by
+  classical
+  let L : List (Point × Point) :=
+    (realAxisAllFaceSideEdges m).filter
+      (fun e => decide (e.1 = p ∨ e.2 = p))
+  let N : List Point :=
+    (vertexOrder m).filter
+      (fun r => EdgeB m p.1 p.2 r.1 r.2)
+
+  have hLnodup : L.Nodup :=
+    (realAxisAllFaceSideEdges_nodup m).filter _
+
+  have hMapNodup :
+      (L.map (realAxisIncidentOtherEndpoint p)).Nodup := by
+    apply realAxisList_map_nodup_of_injOn
+      (realAxisIncidentOtherEndpoint p) L hLnodup
+    intro e he z hz hEq
+    have he' := List.mem_filter.mp he
+    have hz' := List.mem_filter.mp hz
+    have heIncident : e.1 = p ∨ e.2 = p := by
+      simpa only [decide_eq_true_eq] using he'.2
+    have hzIncident : z.1 = p ∨ z.2 = p := by
+      simpa only [decide_eq_true_eq] using hz'.2
+    exact realAxisIncidentOtherEndpoint_injective
+      m p e z he'.1 hz'.1 heIncident hzIncident hEq
+
+  have hsubset :
+      (L.map (realAxisIncidentOtherEndpoint p)).toFinset ⊆
+        N.toFinset := by
+    intro r hr
+    have hrList :
+        r ∈ L.map (realAxisIncidentOtherEndpoint p) :=
+      List.mem_toFinset.mp hr
+    obtain ⟨e, he, rfl⟩ := List.mem_map.mp hrList
+    have he' := List.mem_filter.mp he
+    have hIncident : e.1 = p ∨ e.2 = p := by
+      simpa only [decide_eq_true_eq] using he'.2
+    have hAdj := realAxisAllFaceSideEdges_adjacent m e he'.1
+    by_cases htail : e.1 = p
+    · have hEdge' :
+          EdgeB m p.1 p.2 e.2.1 e.2.2 = true := by
+        simpa [htail] using hAdj
+      have hvertex : e.2 ∈ vertexOrder m :=
+        (mem_vertexOrder_iff m e.2).mpr
+          (EdgeB_mem m p.1 p.2 e.2.1 e.2.2 hEdge').2
+      apply List.mem_toFinset.mpr
+      apply List.mem_filter.mpr
+      have hOtherVertex :
+          realAxisIncidentOtherEndpoint p e ∈ vertexOrder m := by
+        simpa [realAxisIncidentOtherEndpoint, htail] using hvertex
+      exact ⟨hOtherVertex, by
+        simpa [realAxisIncidentOtherEndpoint, htail] using hEdge'⟩
+    · have hhead : e.2 = p := by
+        rcases hIncident with h | h
+        · exact (htail h).elim
+        · exact h
+      have hEdge' :
+          EdgeB m p.1 p.2 e.1.1 e.1.2 = true := by
+        rw [EdgeB_symm m]
+        simpa [hhead] using hAdj
+      have hvertex : e.1 ∈ vertexOrder m :=
+        (mem_vertexOrder_iff m e.1).mpr
+          (EdgeB_mem m p.1 p.2 e.1.1 e.1.2 hEdge').2
+      apply List.mem_toFinset.mpr
+      apply List.mem_filter.mpr
+      have hOtherVertex :
+          realAxisIncidentOtherEndpoint p e ∈ vertexOrder m := by
+        simpa [realAxisIncidentOtherEndpoint, htail] using hvertex
+      exact ⟨hOtherVertex, by
+        simpa [realAxisIncidentOtherEndpoint, htail] using hEdge'⟩
+
+  have hNnodup : N.Nodup :=
+    (vertexOrder_nodup m).filter _
+
+  have hlength :
+      (L.map (realAxisIncidentOtherEndpoint p)).length = N.length := by
+    simpa [L, N, realAxisMultiEdgeDegree, pdeg] using
+      (realAxisMultiEdgeDegree_eq_pdeg m p hp)
+
+  have hcard :
+      (L.map (realAxisIncidentOtherEndpoint p)).toFinset.card =
+        N.toFinset.card := by
+    rw [List.toFinset_card_of_nodup hMapNodup,
+      List.toFinset_card_of_nodup hNnodup]
+    exact hlength
+
+  have hsets :
+      (L.map (realAxisIncidentOtherEndpoint p)).toFinset =
+        N.toFinset := by
+    apply Finset.eq_of_subset_of_card_le hsubset
+    rw [hcard]
+
+  have hqN : q ∈ N := by
+    change q ∈ (vertexOrder m).filter
+      (fun r => EdgeB m p.1 p.2 r.1 r.2)
+    exact List.mem_filter.mpr ⟨hq, hEdge⟩
+
+  have hqMapped :
+      q ∈ (L.map (realAxisIncidentOtherEndpoint p)).toFinset := by
+    rw [hsets]
+    exact List.mem_toFinset.mpr hqN
+
+  have hqMap :
+      q ∈ L.map (realAxisIncidentOtherEndpoint p) :=
+    List.mem_toFinset.mp hqMapped
+
+  obtain ⟨e, he, hOther⟩ := List.mem_map.mp hqMap
+  have he' := List.mem_filter.mp he
+  have hIncident : e.1 = p ∨ e.2 = p := by
+    simpa only [decide_eq_true_eq] using he'.2
+
+  by_cases htail : e.1 = p
+  · have hsecond : e.2 = q := by
+      simpa [realAxisIncidentOtherEndpoint, htail] using hOther
+    exact ⟨e, he'.1, Or.inl ⟨htail, hsecond⟩⟩
+  · have hhead : e.2 = p := hIncident.resolve_left htail
+    have hfirst : e.1 = q := by
+      simpa [realAxisIncidentOtherEndpoint, htail] using hOther
+    exact ⟨e, he'.1, Or.inr ⟨hfirst, hhead⟩⟩
+
+/-- No two face-side occurrences represent the same undirected edge. -/
+theorem realAxisAllFaceSideEdges_undirected_unique
+    (m : ℕ) (e z : Point × Point)
+    (he : e ∈ realAxisAllFaceSideEdges m)
+    (hz : z ∈ realAxisAllFaceSideEdges m)
+    (hSame :
+      (e.1 = z.1 ∧ e.2 = z.2) ∨
+      (e.1 = z.2 ∧ e.2 = z.1)) :
+    e = z := by
+  rcases hSame with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact Prod.ext h₁ h₂
+  · have hrev : e = (z.2, z.1) := Prod.ext h₁ h₂
+    exact ((realAxisAllFaceSideEdges_no_reverse m e z he hz) hrev).elim
+
 end EvgenyTheorem
