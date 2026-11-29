@@ -1621,4 +1621,31 @@ theorem realAxisMultiEdgeOperator_pow_hermitian
               (n + 1) := by
           rw [pow_succ]
 
+
+/-- Every natural-power trace of the arbitrary-axis multiedge
+operator is real. -/
+theorem realAxisMultiEdgeOperator_trace_pow_real
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (n : ℕ) :
+    star (Matrix.trace
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n)) =
+    Matrix.trace
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n) := by
+  classical
+  calc
+    star (Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n)) =
+        Matrix.trace
+          (Matrix.conjTranspose
+            (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n)) :=
+      (trace_conjTranspose_eq_star
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n)).symm
+    _ = Matrix.trace
+          (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ n) :=
+      congrArg Matrix.trace
+        (realAxisMultiEdgeOperator_pow_hermitian
+          m angleOfSide axisOfFaceSide n)
+
 end EvgenyTheorem
