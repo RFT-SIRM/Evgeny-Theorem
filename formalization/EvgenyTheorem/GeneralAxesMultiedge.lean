@@ -1392,4 +1392,44 @@ theorem realAxisAllFaceSideEdges_undirected_unique
   · have hrev : e = (z.2, z.1) := Prod.ext h₁ h₂
     exact ((realAxisAllFaceSideEdges_no_reverse m e z he hz) hrev).elim
 
+
+/-- The graph degree is twice the number of exact faces incident to a vertex. -/
+theorem pdeg_eq_two_mul_faceIncidenceCount
+    (m : ℕ) (p : Point) (hp : p ∈ vertexOrder m) :
+    pdeg m p = 2 * realAxisFaceIncidenceCount m p := by
+  rw [← realAxisMultiEdgeDegree_eq_pdeg m p hp]
+  exact realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount m p
+
+/-- Every vertex of the exact graph has even degree. -/
+theorem pdeg_even
+    (m : ℕ) (p : Point) (hp : p ∈ vertexOrder m) :
+    Even (pdeg m p) := by
+  refine ⟨realAxisFaceIncidenceCount m p, ?_⟩
+  rw [pdeg_eq_two_mul_faceIncidenceCount m p hp]
+  omega
+
+/-- The total number of vertex-face incidences is three times the number
+of exact faces. -/
+theorem realAxisFaceIncidenceCount_sum_closed_form (m : ℕ) :
+    (∑ p ∈ (vertexOrder m).toFinset,
+      realAxisFaceIncidenceCount m p) = 3 * 3 ^ m := by
+  have htotal :
+      6 * 3 ^ m =
+        2 * (∑ p ∈ (vertexOrder m).toFinset,
+          realAxisFaceIncidenceCount m p) := by
+    calc
+      6 * 3 ^ m =
+          ∑ p ∈ (vertexOrder m).toFinset, pdeg m p :=
+        (pdeg_sum_closed_form m).symm
+      _ = ∑ p ∈ (vertexOrder m).toFinset,
+            2 * realAxisFaceIncidenceCount m p := by
+          apply Finset.sum_congr rfl
+          intro p hp
+          exact pdeg_eq_two_mul_faceIncidenceCount m p
+            (List.mem_toFinset.mp hp)
+      _ = 2 * (∑ p ∈ (vertexOrder m).toFinset,
+            realAxisFaceIncidenceCount m p) := by
+          rw [← Finset.mul_sum]
+  omega
+
 end EvgenyTheorem
