@@ -1648,4 +1648,63 @@ theorem realAxisMultiEdgeOperator_trace_pow_real
         (realAxisMultiEdgeOperator_pow_hermitian
           m angleOfSide axisOfFaceSide n)
 
+
+theorem realAxisMultiEdgeDiagonal_mul_adjacency_trace_zero
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisMultiEdgeDiagonal m *
+        realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) = 0 := by
+  classical
+  simp [Matrix.trace, Matrix.mul_apply,
+    realAxisMultiEdgeDiagonal,
+    realAxisMultiEdgeAdjacency_diagonal]
+
+theorem realAxisMultiEdgeAdjacency_mul_diagonal_trace_zero
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+        realAxisMultiEdgeDiagonal m) = 0 := by
+  rw [Matrix.trace_mul_comm]
+  exact realAxisMultiEdgeDiagonal_mul_adjacency_trace_zero
+    m angleOfSide axisOfFaceSide
+
+theorem realAxisMultiEdgeOperator_trace_two_split
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ 2) =
+      Matrix.trace (realAxisMultiEdgeDiagonal m *
+        realAxisMultiEdgeDiagonal m) +
+      Matrix.trace
+        (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+          realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) := by
+  classical
+  let D := realAxisMultiEdgeDiagonal m
+  let A := realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide
+  have hDA : Matrix.trace (D * A) = 0 := by
+    dsimp [D, A]
+    exact realAxisMultiEdgeDiagonal_mul_adjacency_trace_zero
+      m angleOfSide axisOfFaceSide
+  have hAD : Matrix.trace (A * D) = 0 := by
+    calc
+      Matrix.trace (A * D) = Matrix.trace (D * A) :=
+        Matrix.trace_mul_comm _ _
+      _ = 0 := hDA
+  have hexpand :
+      (D + A) ^ 2 = D * D + D * A + A * D + A * A := by
+    noncomm_ring
+  change Matrix.trace ((D + A) ^ 2) =
+    Matrix.trace (D * D) + Matrix.trace (A * A)
+  calc
+    Matrix.trace ((D + A) ^ 2) =
+        Matrix.trace (D * D + D * A + A * D + A * A) := by
+      rw [hexpand]
+    _ = Matrix.trace (D * D) + Matrix.trace (A * A) := by
+      simp [Matrix.trace_add, hDA, hAD]
+
 end EvgenyTheorem
