@@ -120,4 +120,14 @@ theorem realAxisRotation_unitary_left (n : RealAxis3) (θ : ℝ) :
   rw [realAxisRotation_conjTranspose]
   simpa [neg_neg] using realAxisRotation_inverse n (-θ)
 
+
+/-- Rotations about arbitrary real unit axes have quaternionic SU(2) form. -/
+theorem realAxisRotation_quaternionForm
+    (n : RealAxis3) (θ : ℝ) :
+    SU2QuaternionForm (realAxisRotation n θ) := by
+  constructor <;>
+    simp [realAxisRotation, su2Rotation, realAxisPauli,
+      Matrix.smul_apply, Matrix.sub_apply,
+      Complex.conj_ofReal, ← Complex.cos_conj,
+      ← Complex.sin_conj, map_ofNat]
 end EvgenyTheorem
