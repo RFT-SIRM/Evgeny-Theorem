@@ -2869,4 +2869,433 @@ theorem realAxisMultiEdgeOperator_trace_three_split
       rw [hsplit, hzero]
       ring
 
+
+
+private def cubeCopyA (m : ℕ) (q : Point) : ℕ :=
+  if q ∈ (vertexOrder m).toFinset then pdeg m q else 0
+
+private def cubeCopyB (m : ℕ) (q : Point) : ℕ :=
+  if 2 ^ m ≤ q.1 ∧
+      (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset then
+    pdeg m (q.1 - 2 ^ m, q.2) else 0
+
+private def cubeCopyC (m : ℕ) (q : Point) : ℕ :=
+  if 2 ^ m ≤ q.2 ∧
+      (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset then
+    pdeg m (q.1, q.2 - 2 ^ m) else 0
+
+private theorem cube_pdeg_O (m : ℕ) :
+    pdeg m (0, 0) = 2 := by
+  rw [pdeg_eq_two_mul_faceIncidenceCount m (0, 0) (corner00_mem m),
+    realAxisFaceIncidenceCount_corner_O]
+
+private theorem cube_pdeg_X (m : ℕ) :
+    pdeg m (2 ^ m, 0) = 2 := by
+  rw [pdeg_eq_two_mul_faceIncidenceCount m
+      (2 ^ m, 0) (cornerX_mem m),
+    realAxisFaceIncidenceCount_corner_X]
+
+private theorem cube_pdeg_Y (m : ℕ) :
+    pdeg m (0, 2 ^ m) = 2 := by
+  rw [pdeg_eq_two_mul_faceIncidenceCount m
+      (0, 2 ^ m) (cornerY_mem m),
+    realAxisFaceIncidenceCount_corner_Y]
+
+private theorem cube_copy_sum_A (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (cubeCopyA m q) ^ 3) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+  rw [sum_succ_A]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp [cubeCopyA, hq]
+  · intro q hq hnot
+    simp [cubeCopyA, hnot]
+
+private theorem cube_copy_sum_B (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (cubeCopyB m q) ^ 3) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+  rw [sum_succ_B]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp only [shiftPoint]
+    have hle : 2 ^ m ≤ q.1 + 2 ^ m := by omega
+    have hsub : q.1 + 2 ^ m - 2 ^ m = q.1 := by omega
+    simp [cubeCopyB, hle, hsub, hq]
+  · intro q hq hnot
+    by_cases hle : 2 ^ m ≤ q.1
+    · by_cases hmem :
+          (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+      · exfalso
+        apply hnot
+        rw [Finset.mem_image]
+        refine ⟨(q.1 - 2 ^ m, q.2), hmem, ?_⟩
+        simp only [shiftPoint]
+        ext <;> simp; omega
+      · simp [cubeCopyB, hle, hmem]
+    · simp [cubeCopyB, hle]
+
+private theorem cube_copy_sum_C (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (cubeCopyC m q) ^ 3) =
+    ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+  rw [sum_succ_C]
+  · apply Finset.sum_congr rfl
+    intro q hq
+    simp only [shiftPoint]
+    have hle : 2 ^ m ≤ q.2 + 2 ^ m := by omega
+    have hsub : q.2 + 2 ^ m - 2 ^ m = q.2 := by omega
+    simp [cubeCopyC, hle, hsub, hq]
+  · intro q hq hnot
+    by_cases hle : 2 ^ m ≤ q.2
+    · by_cases hmem :
+          (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+      · exfalso
+        apply hnot
+        rw [Finset.mem_image]
+        refine ⟨(q.1, q.2 - 2 ^ m), hmem, ?_⟩
+        simp only [shiftPoint]
+        ext <;> simp; omega
+      · simp [cubeCopyC, hle, hmem]
+    · simp [cubeCopyC, hle]
+
+private theorem cube_AB_support (m : ℕ) (q : Point)
+    (hq : q ≠ (2 ^ m, 0)) :
+    cubeCopyA m q = 0 ∨ cubeCopyB m q = 0 := by
+  by_cases ha : q ∈ (vertexOrder m).toFinset
+  · by_cases hle : 2 ^ m ≤ q.1
+    · by_cases hb :
+          (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+      · have hbound : q.1 + q.2 ≤ 2 ^ m := by
+          simpa using
+            vertexOrder_sum_le m q (List.mem_toFinset.mp ha)
+        have hcoord : q = (2 ^ m, 0) := by
+          rcases q with ⟨x, y⟩
+          apply Prod.ext <;> omega
+        exact (hq hcoord).elim
+      · right
+        simp [cubeCopyB, hle, hb]
+    · right
+      simp [cubeCopyB, hle]
+  · left
+    simp [cubeCopyA, ha]
+
+private theorem cube_AC_support (m : ℕ) (q : Point)
+    (hq : q ≠ (0, 2 ^ m)) :
+    cubeCopyA m q = 0 ∨ cubeCopyC m q = 0 := by
+  by_cases ha : q ∈ (vertexOrder m).toFinset
+  · by_cases hle : 2 ^ m ≤ q.2
+    · by_cases hc :
+          (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+      · have hbound : q.1 + q.2 ≤ 2 ^ m := by
+          simpa using
+            vertexOrder_sum_le m q (List.mem_toFinset.mp ha)
+        have hcoord : q = (0, 2 ^ m) := by
+          rcases q with ⟨x, y⟩
+          apply Prod.ext <;> omega
+        exact (hq hcoord).elim
+      · right
+        simp [cubeCopyC, hle, hc]
+    · right
+      simp [cubeCopyC, hle]
+  · left
+    simp [cubeCopyA, ha]
+
+private theorem cube_BC_support (m : ℕ) (q : Point)
+    (hq : q ≠ (2 ^ m, 2 ^ m)) :
+    cubeCopyB m q = 0 ∨ cubeCopyC m q = 0 := by
+  by_cases hleB : 2 ^ m ≤ q.1
+  · by_cases hmemB :
+        (q.1 - 2 ^ m, q.2) ∈ (vertexOrder m).toFinset
+    · by_cases hleC : 2 ^ m ≤ q.2
+      · by_cases hmemC :
+            (q.1, q.2 - 2 ^ m) ∈ (vertexOrder m).toFinset
+        · have hbound : q.1 - 2 ^ m + q.2 ≤ 2 ^ m := by
+            simpa using
+              vertexOrder_sum_le m (q.1 - 2 ^ m, q.2)
+                (List.mem_toFinset.mp hmemB)
+          have hcoord : q = (2 ^ m, 2 ^ m) := by
+            rcases q with ⟨x, y⟩
+            apply Prod.ext <;> omega
+          exact (hq hcoord).elim
+        · right
+          simp [cubeCopyC, hleC, hmemC]
+      · right
+        simp [cubeCopyC, hleC]
+    · left
+      simp [cubeCopyB, hleB, hmemB]
+  · left
+    simp [cubeCopyB, hleB]
+
+private theorem cube_copy_pair_sum
+    (S : Finset Point) (f g : Point → ℕ) (corner : Point)
+    (hcorner : corner ∈ S)
+    (hf : f corner = 2) (hg : g corner = 2)
+    (hsupport : ∀ q, q ≠ corner → f q = 0 ∨ g q = 0)
+    (r t : ℕ) (hr : r ≠ 0) (ht : t ≠ 0) :
+    (∑ q ∈ S, (f q) ^ r * (g q) ^ t) = 2 ^ (r + t) := by
+  classical
+  rw [Finset.sum_eq_single corner]
+  · rw [hf, hg]
+    exact (Nat.pow_add 2 r t).symm
+  · intro q hq hne
+    rcases hsupport q (by
+      intro h
+      exact hne h) with hzero | hzero
+    · simp [hzero, hr]
+    · simp [hzero, ht]
+  · intro hnot
+    exact (hnot hcorner).elim
+
+private theorem cube_ABC_point (m : ℕ) (q : Point) :
+    cubeCopyA m q * cubeCopyB m q * cubeCopyC m q = 0 := by
+  let s : ℕ := 2 ^ m
+  by_cases hcorner : q = (s, 0)
+  · subst q
+    have hs : 0 < s := by
+      dsimp [s]
+      exact Nat.two_pow_pos m
+    have hfalse : ¬ s ≤ (0 : ℕ) := by omega
+    simp [cubeCopyC, s, hfalse]
+  · rcases cube_AB_support m q (by simpa [s] using hcorner) with hA | hB
+    · simp [hA]
+    · simp [hB]
+
+theorem pdeg_cube_sum_succ (m : ℕ) :
+    (∑ q ∈ (vertexOrder (m + 1)).toFinset,
+      (pdeg (m + 1) q) ^ 3) =
+    3 * (∑ q ∈ (vertexOrder m).toFinset,
+      (pdeg m q) ^ 3) + 144 := by
+  classical
+  let S := (vertexOrder (m + 1)).toFinset
+  let A := cubeCopyA m
+  let B := cubeCopyB m
+  let C := cubeCopyC m
+  let s : ℕ := 2 ^ m
+  have hdecomp (q : Point) :
+      pdeg (m + 1) q = A q + B q + C q := by
+    simpa [A, B, C, cubeCopyA, cubeCopyB, cubeCopyC] using
+      pdeg_succ m q
+  have hAcorner : (s, 0) ∈ S := by
+    apply V_subset_succ
+    exact List.mem_toFinset.mpr (by simpa [s] using cornerX_mem m)
+  have hA_X : A (s, 0) = 2 := by
+    simp [A, cubeCopyA, s, cube_pdeg_X, cornerX_mem]
+  have hB_O : B (s, 0) = 2 := by
+    simp [B, cubeCopyB, s, cube_pdeg_O, corner00_mem]
+  have hABsupport :
+      ∀ q, q ≠ (s, 0) → A q = 0 ∨ B q = 0 := by
+    intro q hq
+    exact cube_AB_support m q (by simpa [s] using hq)
+  have hAB1 :
+      (∑ q ∈ S, (A q) ^ 2 * B q) = 8 := by
+    simpa [S, A, B] using
+      (cube_copy_pair_sum S A B (s, 0) hAcorner hA_X hB_O
+        hABsupport 2 1 (by decide) (by decide))
+  have hAB2 :
+      (∑ q ∈ S, A q * (B q) ^ 2) = 8 := by
+    simpa [S, A, B] using
+      (cube_copy_pair_sum S A B (s, 0) hAcorner hA_X hB_O
+        hABsupport 1 2 (by decide) (by decide))
+
+  have hACcorner : (0, s) ∈ S := by
+    apply V_subset_succ
+    exact List.mem_toFinset.mpr (by simpa [s] using cornerY_mem m)
+  have hA_Y : A (0, s) = 2 := by
+    simp [A, cubeCopyA, s, cube_pdeg_Y, cornerY_mem]
+  have hC_O : C (0, s) = 2 := by
+    simp [C, cubeCopyC, s, cube_pdeg_O, corner00_mem]
+  have hACsupport :
+      ∀ q, q ≠ (0, s) → A q = 0 ∨ C q = 0 := by
+    intro q hq
+    exact cube_AC_support m q (by simpa [s] using hq)
+  have hAC1 :
+      (∑ q ∈ S, (A q) ^ 2 * C q) = 8 := by
+    simpa [S, A, C] using
+      (cube_copy_pair_sum S A C (0, s) hACcorner hA_Y hC_O
+        hACsupport 2 1 (by decide) (by decide))
+  have hAC2 :
+      (∑ q ∈ S, A q * (C q) ^ 2) = 8 := by
+    simpa [S, A, C] using
+      (cube_copy_pair_sum S A C (0, s) hACcorner hA_Y hC_O
+        hACsupport 1 2 (by decide) (by decide))
+
+  have hBCcorner : (s, s) ∈ S := by
+    apply List.mem_toFinset.mpr
+    rw [mem_vertexOrder_succ_iff]
+    exact Or.inr (Or.inl
+      (List.mem_map.mpr
+        ⟨(0, s), by simpa [s] using cornerY_mem m,
+          by simp [shiftPoint, s]⟩))
+  have hB_Y : B (s, s) = 2 := by
+    simp [B, cubeCopyB, s, cube_pdeg_Y, cornerY_mem]
+  have hC_X : C (s, s) = 2 := by
+    simp [C, cubeCopyC, s, cube_pdeg_X, cornerX_mem]
+  have hBCsupport :
+      ∀ q, q ≠ (s, s) → B q = 0 ∨ C q = 0 := by
+    intro q hq
+    exact cube_BC_support m q (by simpa [s] using hq)
+  have hBC1 :
+      (∑ q ∈ S, (B q) ^ 2 * C q) = 8 := by
+    simpa [S, B, C] using
+      (cube_copy_pair_sum S B C (s, s) hBCcorner hB_Y hC_X
+        hBCsupport 2 1 (by decide) (by decide))
+  have hBC2 :
+      (∑ q ∈ S, B q * (C q) ^ 2) = 8 := by
+    simpa [S, B, C] using
+      (cube_copy_pair_sum S B C (s, s) hBCcorner hB_Y hC_X
+        hBCsupport 1 2 (by decide) (by decide))
+
+  have hABC :
+      (∑ q ∈ S, A q * B q * C q) = 0 := by
+    apply Finset.sum_eq_zero
+    intro q hq
+    exact cube_ABC_point m q
+
+  have hExpand :
+      (∑ q ∈ S, (A q + B q + C q) ^ 3) =
+        (∑ q ∈ S, (A q) ^ 3) +
+        (∑ q ∈ S, (B q) ^ 3) +
+        (∑ q ∈ S, (C q) ^ 3) +
+        3 * ((∑ q ∈ S, (A q) ^ 2 * B q) +
+          (∑ q ∈ S, A q * (B q) ^ 2) +
+          (∑ q ∈ S, (A q) ^ 2 * C q) +
+          (∑ q ∈ S, A q * (C q) ^ 2) +
+          (∑ q ∈ S, (B q) ^ 2 * C q) +
+          (∑ q ∈ S, B q * (C q) ^ 2)) +
+        6 * (∑ q ∈ S, A q * B q * C q) := by
+    calc
+      _ = ∑ q ∈ S,
+          ((A q) ^ 3 + (B q) ^ 3 + (C q) ^ 3 +
+            3 * ((A q) ^ 2 * B q + A q * (B q) ^ 2 +
+              (A q) ^ 2 * C q + A q * (C q) ^ 2 +
+              (B q) ^ 2 * C q + B q * (C q) ^ 2) +
+            6 * (A q * B q * C q)) := by
+        apply Finset.sum_congr rfl
+        intro q hq
+        ring
+      _ = _ := by
+        simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+
+  have hsumA :
+      (∑ q ∈ S, (A q) ^ 3) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+    simpa [S, A] using cube_copy_sum_A m
+  have hsumB :
+      (∑ q ∈ S, (B q) ^ 3) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+    simpa [S, B] using cube_copy_sum_B m
+  have hsumC :
+      (∑ q ∈ S, (C q) ^ 3) =
+        ∑ q ∈ (vertexOrder m).toFinset, (pdeg m q) ^ 3 := by
+    simpa [S, C] using cube_copy_sum_C m
+
+  calc
+    _ = ∑ q ∈ S, (A q + B q + C q) ^ 3 := by
+      apply Finset.sum_congr rfl
+      intro q hq
+      rw [hdecomp q]
+    _ = (∑ q ∈ S, (A q) ^ 3) +
+        (∑ q ∈ S, (B q) ^ 3) +
+        (∑ q ∈ S, (C q) ^ 3) +
+        3 * ((∑ q ∈ S, (A q) ^ 2 * B q) +
+          (∑ q ∈ S, A q * (B q) ^ 2) +
+          (∑ q ∈ S, (A q) ^ 2 * C q) +
+          (∑ q ∈ S, A q * (C q) ^ 2) +
+          (∑ q ∈ S, (B q) ^ 2 * C q) +
+          (∑ q ∈ S, B q * (C q) ^ 2)) +
+        6 * (∑ q ∈ S, A q * B q * C q) := hExpand
+    _ = 3 * (∑ q ∈ (vertexOrder m).toFinset,
+          (pdeg m q) ^ 3) + 144 := by
+      rw [hsumA, hsumB, hsumC,
+        hAB1, hAB2, hAC1, hAC2, hBC1, hBC2, hABC]
+      ring
+
+theorem pdeg_cube_sum_closed_form (m : ℕ) :
+    (∑ q ∈ (vertexOrder m).toFinset,
+      (pdeg m q) ^ 3) = 96 * 3 ^ m - 72 := by
+  induction m with
+  | zero =>
+      decide
+  | succ m ih =>
+      rw [pdeg_cube_sum_succ, ih, pow_succ]
+      have hpow : 0 < 3 ^ m :=
+        pow_pos (by decide : 0 < (3 : ℕ)) m
+      omega
+
+
+theorem realAxisMultiEdgeDiagonal_trace_cube_closed_form (m : ℕ) :
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeDiagonal m) =
+      (192 * (3 : ℂ) ^ m - 144) := by
+  classical
+  have htrace :
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+            realAxisMultiEdgeDiagonal m *
+            realAxisMultiEdgeDiagonal m) =
+        ∑ u : HilbertIndex m,
+          (Complex.ofReal
+            (realAxisMultiEdgeDegree m (realAxisHilbertPoint u))) ^ 3 := by
+    simp [Matrix.trace, Matrix.mul_apply,
+      realAxisMultiEdgeDiagonal, pow_succ]
+  have hsum :
+      (∑ v : Vertex m,
+        realAxisMultiEdgeDegree m (vpt v) ^ 3) =
+      96 * 3 ^ m - 72 := by
+    calc
+      _ = ∑ v : Vertex m, (pdeg m (vpt v)) ^ 3 := by
+        apply Finset.sum_congr rfl
+        intro v hv
+        rw [realAxisMultiEdgeDegree_eq_pdeg m (vpt v) (vpt_mem v)]
+      _ = ∑ p ∈ (vertexOrder m).toFinset, (pdeg m p) ^ 3 :=
+        sum_vertex_eq_sum_points (fun p : Point => (pdeg m p) ^ 3)
+      _ = 96 * 3 ^ m - 72 :=
+        pdeg_cube_sum_closed_form m
+  have hsumC :
+      (∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 3)) =
+      (96 * (3 : ℂ) ^ m - 72) := by
+    calc
+      _ = (∑ v : Vertex m,
+          (realAxisMultiEdgeDegree m (vpt v) ^ 3 : ℂ)) := by
+        simp
+      _ = ((∑ v : Vertex m,
+          realAxisMultiEdgeDegree m (vpt v) ^ 3 : ℕ) : ℂ) := by
+        simp
+      _ = ((96 * 3 ^ m - 72 : ℕ) : ℂ) := by
+        rw [hsum]
+      _ = 96 * (3 : ℂ) ^ m - 72 := by
+        have hp : 0 < 3 ^ m :=
+          pow_pos (by decide : 0 < (3 : ℕ)) m
+        have h72 : 72 ≤ 96 * 3 ^ m := by omega
+        rw [Nat.cast_sub h72]
+        push_cast
+        ring
+  rw [htrace]
+  simp only [HilbertIndex, Fintype.sum_prod_type]
+  have hpoint (v : Vertex m) (s : C2) :
+      realAxisHilbertPoint (v, s) = vpt v := rfl
+  simp_rw [hpoint]
+  simp only [Fin.sum_univ_two]
+  simp only [← two_mul]
+  rw [← Finset.mul_sum]
+  have hsumPow :
+      (∑ v : Vertex m,
+        (Complex.ofReal
+          (realAxisMultiEdgeDegree m (vpt v))) ^ 3) =
+      96 * (3 : ℂ) ^ m - 72 := by
+    calc
+      _ = ∑ v : Vertex m,
+          Complex.ofReal
+            (realAxisMultiEdgeDegree m (vpt v) ^ 3) := by
+        apply Finset.sum_congr rfl
+        intro v hv
+        rw [Complex.ofReal_pow]
+      _ = 96 * (3 : ℂ) ^ m - 72 := hsumC
+  rw [hsumPow]
+  ring
 end EvgenyTheorem
