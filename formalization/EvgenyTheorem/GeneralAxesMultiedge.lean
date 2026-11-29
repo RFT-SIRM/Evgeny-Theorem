@@ -1,3 +1,4 @@
+import EvgenyTheorem.PointModel1
 import EvgenyTheorem.CornerFaces
 import EvgenyTheorem.GeneralAxesOperator
 import EvgenyTheorem.TraceExpand
@@ -605,5 +606,147 @@ theorem realAxisMultiEdgeOperator_trace_ordered_expansion
       (realAxisMultiEdgeDiagonal m)
       (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide)
       p)
+
+end EvgenyTheorem
+
+namespace EvgenyTheorem
+
+private theorem sum_two_point_indicator
+    {α : Type*} [DecidableEq α]
+    (s : Finset α) (a b : α)
+    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) :
+    (∑ x ∈ s, if x = a ∨ x = b then 1 else 0) = 2 := by
+  classical
+  have hsplit (x : α) :
+      (if x = a ∨ x = b then 1 else 0) =
+        (if x = a then 1 else 0) +
+        (if x = b then 1 else 0) := by
+    by_cases hxa : x = a
+    · simp [hxa, hab]
+    · by_cases hxb : x = b
+      · simp [hxb, hab.symm]
+      · simp [hxa, hxb]
+  simp_rw [hsplit]
+  rw [Finset.sum_add_distrib]
+  have hsumA :
+      (∑ x ∈ s, if x = a then 1 else 0) = 1 := by
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro x hx hxa
+      simp [hxa]
+    · intro hna
+      exact (hna ha).elim
+  have hsumB :
+      (∑ x ∈ s, if x = b then 1 else 0) = 1 := by
+    rw [Finset.sum_eq_single b]
+    · simp
+    · intro x hx hxb
+      simp [hxb]
+    · intro hnb
+      exact (hnb hb).elim
+  omega
+
+private theorem realAxisMultiEdgeDegree_as_finset_sum
+    (m : ℕ) (p : Point) :
+    realAxisMultiEdgeDegree m p =
+      ∑ e ∈ (realAxisAllFaceSideEdges m).toFinset,
+        if e.1 = p ∨ e.2 = p then 1 else 0 := by
+  classical
+  unfold realAxisMultiEdgeDegree
+  rw [length_filter_eq_sum,
+    ← List.sum_toFinset _ (realAxisAllFaceSideEdges_nodup m)]
+  simp only [decide_eq_true_eq]
+
+/-- The sum of all occurrence degrees counts both endpoints of
+every oriented face-side occurrence. -/
+theorem realAxisMultiEdgeDegree_sum (m : ℕ) :
+    (∑ p ∈ (vertexOrder m).toFinset,
+      realAxisMultiEdgeDegree m p) =
+      2 * (realAxisAllFaceSideEdges m).length := by
+  classical
+  calc
+    _ = ∑ p ∈ (vertexOrder m).toFinset,
+          ∑ e ∈ (realAxisAllFaceSideEdges m).toFinset,
+            if e.1 = p ∨ e.2 = p then 1 else 0 := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      exact realAxisMultiEdgeDegree_as_finset_sum m p
+    _ = ∑ e ∈ (realAxisAllFaceSideEdges m).toFinset,
+          ∑ p ∈ (vertexOrder m).toFinset,
+            if e.1 = p ∨ e.2 = p then 1 else 0 := by
+      rw [Finset.sum_comm]
+    _ = ∑ e ∈ (realAxisAllFaceSideEdges m).toFinset, 2 := by
+      apply Finset.sum_congr rfl
+      intro e he
+      have heList : e ∈ realAxisAllFaceSideEdges m :=
+        List.mem_toFinset.mp he
+      have hAdj := realAxisAllFaceSideEdges_adjacent m e heList
+      have hEnds :=
+        EdgeB_mem m e.1.1 e.1.2 e.2.1 e.2.2 hAdj
+      have ha : e.1 ∈ (vertexOrder m).toFinset := by
+        rw [List.mem_toFinset]
+        exact (mem_vertexOrder_iff m e.1).mpr hEnds.1
+      have hb : e.2 ∈ (vertexOrder m).toFinset := by
+        rw [List.mem_toFinset]
+        exact (mem_vertexOrder_iff m e.2).mpr hEnds.2
+      have hne : e.1 ≠ e.2 := by
+        rcases List.mem_flatMap.mp heList with
+          ⟨f, hf, hside⟩
+        simp [realAxisFaceSideEdges] at hside
+        rcases hside with rfl | rfl | rfl
+        · exact realAxisFaceSideEdge_ne m f hf 0
+        · exact realAxisFaceSideEdge_ne m f hf 1
+        · exact realAxisFaceSideEdge_ne m f hf 2
+      simpa only [eq_comm] using
+        (sum_two_point_indicator
+          (vertexOrder m).toFinset e.1 e.2 ha hb hne)
+    _ = 2 * (realAxisAllFaceSideEdges m).toFinset.card := by
+      simp
+      omega
+    _ = 2 * (realAxisAllFaceSideEdges m).length := by
+      rw [List.toFinset_card_of_nodup
+        (realAxisAllFaceSideEdges_nodup m)]
+
+
+theorem realAxisMultiEdgeDegree_sum_closed_form (m : ℕ) :
+    (∑ p ∈ (vertexOrder m).toFinset,
+      realAxisMultiEdgeDegree m p) = 6 * 3^m := by
+  rw [realAxisMultiEdgeDegree_sum, realAxisAllFaceSideEdges_length,
+    pow_succ]
+  ring
+
+
+
+theorem realAxisMultiEdgeOperator_trace_closed_form
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide) =
+      (12 * 3^m : ℂ) := by
+  rw [realAxisMultiEdgeOperator_trace]
+  simp only [HilbertIndex, Fintype.sum_prod_type]
+  have hpoint (v : Vertex m) (s : C2) :
+      realAxisHilbertPoint (v, s) = vpt v := rfl
+  simp_rw [hpoint]
+  simp only [Fin.sum_univ_two]
+  rw [Finset.sum_add_distrib]
+  have hsumVNat :
+      (∑ v : Vertex m,
+        realAxisMultiEdgeDegree m (vpt v)) = 6 * 3^m := by
+    calc
+      _ = ∑ p ∈ (vertexOrder m).toFinset,
+            realAxisMultiEdgeDegree m p :=
+        sum_vertex_eq_sum_points (m := m)
+          (f := fun p : Point => realAxisMultiEdgeDegree m p)
+      _ = 6 * 3^m :=
+        realAxisMultiEdgeDegree_sum_closed_form m
+  have hsumVC :
+      (∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v))) =
+        (6 * 3^m : ℂ) := by
+    exact_mod_cast hsumVNat
+  rw [hsumVC]
+  ring
 
 end EvgenyTheorem
