@@ -391,6 +391,100 @@ def realAxisMultiEdgeDegree (m : ℕ) (p : Point) : ℕ :=
   ((realAxisAllFaceSideEdges m).filter
     (fun e => decide (e.1 = p ∨ e.2 = p))).length
 
+
+private theorem triangle_incident_edges_length
+    {α : Type*} [DecidableEq α]
+    (a b c p : α)
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    ([(a, b), (b, c), (c, a)].filter
+      (fun e => decide (e.1 = p ∨ e.2 = p))).length =
+    if p = a ∨ p = b ∨ p = c then 2 else 0 := by
+  by_cases hpa : p = a
+  · subst p
+    simp [hab, hab.symm, hac, hac.symm, hbc, hbc.symm]
+  · by_cases hpb : p = b
+    · subst p
+      simp [hab, hab.symm, hac, hac.symm, hbc, hbc.symm]
+    · by_cases hpc : p = c
+      · subst p
+        simp [hab, hab.symm, hac, hac.symm, hbc, hbc.symm]
+      · have hap : a ≠ p := by
+          intro h
+          exact hpa h.symm
+        have hbp : b ≠ p := by
+          intro h
+          exact hpb h.symm
+        have hcp : c ≠ p := by
+          intro h
+          exact hpc h.symm
+        simp [hpa, hpb, hpc, hap, hbp, hcp]
+
+private theorem realAxisFaceSideEdges_incidence_length
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m) (p : Point) :
+    ((realAxisFaceSideEdges f).filter
+      (fun e => decide (e.1 = p ∨ e.2 = p))).length =
+    if p = f.1 ∨ p = f.2.1 ∨ p = f.2.2 then 2 else 0 := by
+  have hshape := realAxisFace_vertices_shape m f hf
+  have hab : f.1 ≠ f.2.1 := by
+    intro h
+    have hx : f.1.1 = f.1.1 + 1 := by
+      simpa [hshape.1] using congrArg Prod.fst h
+    omega
+  have hac : f.1 ≠ f.2.2 := by
+    intro h
+    have hy : f.1.2 = f.1.2 + 1 := by
+      simpa [hshape.2] using congrArg Prod.snd h
+    omega
+  have hbc : f.2.1 ≠ f.2.2 := by
+    intro h
+    have hx : f.1.1 + 1 = f.1.1 := by
+      simpa [hshape.1, hshape.2] using congrArg Prod.fst h
+    omega
+  simpa [realAxisFaceSideEdges, realAxisFaceSideEdge] using
+    (triangle_incident_edges_length
+      f.1 f.2.1 f.2.2 p hab hac hbc)
+
+private theorem faceIncidence_filter_flatMap
+    (m : ℕ) (p : Point) (l : List Face)
+    (hvalid : ∀ f ∈ l, f ∈ facesExact m) :
+    ((l.flatMap realAxisFaceSideEdges).filter
+      (fun e => decide (e.1 = p ∨ e.2 = p))).length =
+    2 * (l.filter
+      (fun f => decide
+        (p = f.1 ∨ p = f.2.1 ∨ p = f.2.2))).length := by
+  induction l with
+  | nil =>
+      simp
+  | cons f fs ih =>
+      have hf := hvalid f (by simp)
+      have htail : ∀ g ∈ fs, g ∈ facesExact m := by
+        intro g hg
+        exact hvalid g (by simp [hg])
+      rw [List.flatMap_cons, List.filter_append, List.length_append]
+      rw [realAxisFaceSideEdges_incidence_length m f hf p]
+      rw [ih htail]
+      simp only [List.filter_cons]
+      by_cases h : p = f.1 ∨ p = f.2.1 ∨ p = f.2.2
+      · simp [h]
+        omega
+      · simp [h]
+
+/-- Number of exact faces incident to a geometric point. -/
+def realAxisFaceIncidenceCount (m : ℕ) (p : Point) : ℕ :=
+  ((facesExact m).filter
+    (fun f => decide
+      (p = f.1 ∨ p = f.2.1 ∨ p = f.2.2))).length
+
+/-- The multiedge degree is twice the number of incident faces. -/
+theorem realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount
+    (m : ℕ) (p : Point) :
+    realAxisMultiEdgeDegree m p =
+      2 * realAxisFaceIncidenceCount m p := by
+  simp only [realAxisMultiEdgeDegree, realAxisAllFaceSideEdges,
+    realAxisFaceIncidenceCount]
+  exact faceIncidence_filter_flatMap m p (facesExact m)
+    (by intro f hf; exact hf)
+
 /-- Diagonal degree matrix of the occurrence multigraph. -/
 noncomputable def realAxisMultiEdgeDiagonal
     (m : ℕ) :
