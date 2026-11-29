@@ -4463,4 +4463,79 @@ theorem realAxisFaceSideBlocks_cycle_trace
     m angleOfSide axisOfFaceSide f f f hf hf hf 0 1 2
     (by rfl) (by rfl) (by rfl)
 
+
+/-- The central downward triangle at level one is made from sides
+of three different upward faces; its directed cycle is covered by the
+general face-side block trace theorem. -/
+theorem realAxisCentralDownCycle_trace
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisFaceSideBlock 1 angleOfSide axisOfFaceSide
+          ((1, 0), (2, 0), (1, 1)) 2 *
+       realAxisFaceSideBlock 1 angleOfSide axisOfFaceSide
+          ((0, 0), (1, 0), (0, 1)) 1 *
+       realAxisFaceSideBlock 1 angleOfSide axisOfFaceSide
+          ((0, 1), (1, 1), (0, 2)) 0) =
+    - Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          ((1, 0), (2, 0), (1, 1)) 2 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          ((0, 0), (1, 0), (0, 1)) 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          ((0, 1), (1, 1), (0, 2)) 0) := by
+  let fA : Face := ((0, 0), (1, 0), (0, 1))
+  let fB : Face := ((1, 0), (2, 0), (1, 1))
+  let fC : Face := ((0, 1), (1, 1), (0, 2))
+
+  obtain ⟨gA, hgA, hA⟩ := face_corner_O 1
+  have hgA' : gA = fA := by
+    simpa [fA] using hA
+  have hfA : fA ∈ facesExact 1 := hgA' ▸ hgA
+
+  obtain ⟨gB, hgB, hB⟩ := face_corner_X 1
+  have hgB' : gB = fB := by
+    simpa [fB] using hB
+  have hfB : fB ∈ facesExact 1 := hgB' ▸ hgB
+
+  obtain ⟨gC, hgC, hC⟩ := face_corner_Y 1
+  have hgC' : gC = fC := by
+    simpa [fC] using hC
+  have hfC : fC ∈ facesExact 1 := hgC' ▸ hgC
+
+  have h2_ne0 : (2 : Fin 3) ≠ (0 : Fin 3) := by
+    intro h
+    have hval : (2 : ℕ) = 0 := congrArg Fin.val h
+    omega
+
+  have h2_ne1 : (2 : Fin 3) ≠ (1 : Fin 3) := by
+    intro h
+    have hval : (2 : ℕ) = 1 := congrArg Fin.val h
+    omega
+
+  have h1_ne0 : (1 : Fin 3) ≠ (0 : Fin 3) := by
+    intro h
+    have hval : (1 : ℕ) = 0 := congrArg Fin.val h
+    omega
+
+  have h01 :
+      (realAxisFaceSideEdge fB 2).2 =
+        (realAxisFaceSideEdge fA 1).1 := by
+    simp [realAxisFaceSideEdge, fA, fB, h2_ne0, h2_ne1, h1_ne0]
+
+  have h12 :
+      (realAxisFaceSideEdge fA 1).2 =
+        (realAxisFaceSideEdge fC 0).1 := by
+    simp [realAxisFaceSideEdge, fA, fC, h1_ne0]
+
+  have h20 :
+      (realAxisFaceSideEdge fC 0).2 =
+        (realAxisFaceSideEdge fB 2).1 := by
+    simp [realAxisFaceSideEdge, fB, fC, h2_ne0, h2_ne1]
+
+  simpa [fA, fB, fC] using
+    realAxisFaceSideBlocks_directed_cycle_trace
+      1 angleOfSide axisOfFaceSide fB fA fC
+      hfB hfA hfC 2 1 0 h01 h12 h20
+
 end EvgenyTheorem
