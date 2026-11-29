@@ -4045,3 +4045,131 @@ theorem realAxisMultiEdgeOperator_trace_three_split_closed
 
 
 end EvgenyTheorem
+
+namespace EvgenyTheorem
+
+private theorem matrix_list_sum_cube_expand
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (xs : List (Matrix ι ι ℂ)) :
+    xs.sum * xs.sum * xs.sum =
+      (xs.map fun A =>
+        (xs.map fun B =>
+          (xs.map fun C => A * B * C).sum).sum).sum := by
+  calc
+    xs.sum * xs.sum * xs.sum =
+        xs.sum * (xs.sum * xs.sum) := by
+      rw [Matrix.mul_assoc]
+    _ = (xs.map fun A => A * (xs.sum * xs.sum)).sum := by
+      rw [← matrix_list_sum_map_mul_right_local xs (xs.sum * xs.sum)]
+    _ = (xs.map fun A => (A * xs.sum) * xs.sum).sum := by
+      apply list_sum_map_congr
+      intro A hA
+      rw [Matrix.mul_assoc]
+    _ = (xs.map fun A =>
+          ((xs.map fun B => A * B).sum) * xs.sum).sum := by
+      apply list_sum_map_congr
+      intro A hA
+      rw [← matrix_list_sum_map_mul_left xs A]
+    _ = (xs.map fun A =>
+          (xs.map fun B => (A * B) * xs.sum).sum).sum := by
+      apply list_sum_map_congr
+      intro A hA
+      rw [← matrix_list_sum_map_mul_right_local
+        (xs.map fun B => A * B) xs.sum]
+      simp only [List.map_map, Function.comp_def]
+    _ = (xs.map fun A =>
+          (xs.map fun B =>
+            (xs.map fun C => A * B * C).sum).sum).sum := by
+      apply list_sum_map_congr
+      intro A hA
+      apply list_sum_map_congr
+      intro B hB
+      rw [← matrix_list_sum_map_mul_left xs (A * B)]
+
+private theorem realAxis_trace_sum_list_map_local
+    {α : Type*} {n : Type*} [Fintype n] [DecidableEq n]
+    (xs : List α) (f : α → Matrix n n ℂ) :
+    Matrix.trace ((xs.map f).sum) =
+      (xs.map fun x => Matrix.trace (f x)).sum := by
+  calc
+    Matrix.trace ((xs.map f).sum) =
+        ((xs.map f).map Matrix.trace).sum := by
+      exact trace_sum_list (n := n) (xs.map f)
+    _ = (xs.map fun x => Matrix.trace (f x)).sum := by
+      have hmap :
+          (xs.map f).map Matrix.trace =
+            xs.map (fun x => Matrix.trace (f x)) := by
+        induction xs with
+        | nil => rfl
+        | cons x xs ih =>
+            simp only [List.map_cons, ih]
+      rw [hmap]
+
+set_option maxHeartbeats 1000000 in
+/-- Exact ordered triple expansion of the multiedge adjacency trace.
+Every ordered choice of three face-side occurrences is retained. -/
+theorem realAxisMultiEdgeAdjacency_trace_cube_ordered_expansion
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) =
+      ((realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).map
+        fun B =>
+          ((realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).map
+            fun C =>
+              ((realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).map
+                fun E => Matrix.trace (B * C * E)).sum).sum).sum := by
+  classical
+  let blocks :=
+    realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide
+  change Matrix.trace (blocks.sum * blocks.sum * blocks.sum) = _
+  rw [matrix_list_sum_cube_expand]
+  change Matrix.trace
+      ((blocks.map fun B =>
+        (blocks.map fun C =>
+          (blocks.map fun E => B * C * E).sum).sum).sum) =
+    ((blocks.map fun B =>
+      (blocks.map fun C =>
+        (blocks.map fun E => Matrix.trace (B * C * E)).sum).sum).sum)
+  calc
+    Matrix.trace
+        ((blocks.map fun B =>
+          (blocks.map fun C =>
+            (blocks.map fun E => B * C * E).sum).sum).sum) =
+        (blocks.map fun B =>
+          Matrix.trace
+            ((blocks.map fun C =>
+              (blocks.map fun E => B * C * E).sum).sum)).sum := by
+      exact realAxis_trace_sum_list_map_local (n := HilbertIndex m)
+        blocks
+        (fun B =>
+          (blocks.map fun C =>
+            (blocks.map fun E => B * C * E).sum).sum)
+    _ = (blocks.map fun B =>
+          (blocks.map fun C =>
+            (blocks.map fun E =>
+              Matrix.trace (B * C * E)).sum).sum).sum := by
+      apply list_sum_map_congr
+      intro B hB
+      calc
+        Matrix.trace
+            ((blocks.map fun C =>
+              (blocks.map fun E => B * C * E).sum).sum) =
+          (blocks.map fun C =>
+            Matrix.trace ((blocks.map fun E => B * C * E).sum)).sum := by
+          exact realAxis_trace_sum_list_map_local (n := HilbertIndex m)
+            blocks
+            (fun C => (blocks.map fun E => B * C * E).sum)
+        _ = (blocks.map fun C =>
+              (blocks.map fun E =>
+                Matrix.trace (B * C * E)).sum).sum := by
+          apply list_sum_map_congr
+          intro C hC
+          exact realAxis_trace_sum_list_map_local (n := HilbertIndex m)
+            blocks
+            (fun E => B * C * E)
+
+end EvgenyTheorem
