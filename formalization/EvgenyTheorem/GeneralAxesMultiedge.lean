@@ -2756,4 +2756,117 @@ theorem realAxisMultiEdgeOperator_trace_two_closed_form
     realAxisMultiEdgeAdjacency_trace_sq_closed_form]
   ring
 
+
+theorem realAxisMultiEdgeOperator_trace_two_succ
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeOperator (m + 1) angleOfSide axisOfFaceSide ^ 2) =
+      3 * Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ 2) + 48 := by
+  rw [realAxisMultiEdgeOperator_trace_two_closed_form
+      (m + 1) angleOfSide axisOfFaceSide,
+    realAxisMultiEdgeOperator_trace_two_closed_form
+      m angleOfSide axisOfFaceSide]
+  rw [pow_succ]
+  ring
+
+private theorem realAxisMultiEdge_trace_cube_split_noncomm
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (D A : Matrix ι ι ℂ) :
+    Matrix.trace ((D + A) ^ 3) =
+      Matrix.trace (D * D * D) +
+        3 * Matrix.trace (D * D * A) +
+        3 * Matrix.trace (D * A * A) +
+        Matrix.trace (A * A * A) := by
+  have hexpand :
+      (D + A) ^ 3 =
+        D * D * D + D * D * A + D * A * D + D * A * A +
+        A * D * D + A * D * A + A * A * D + A * A * A := by
+    noncomm_ring
+  have hDAD :
+      Matrix.trace (D * A * D) =
+        Matrix.trace (D * D * A) := by
+    simpa [Matrix.mul_assoc] using
+      (trace_cyclic_list (n := ι) [D, A] [D])
+  have hADD :
+      Matrix.trace (A * D * D) =
+        Matrix.trace (D * D * A) := by
+    simpa [Matrix.mul_assoc] using
+      (trace_cyclic_list (n := ι) [A] [D, D])
+  have hADA :
+      Matrix.trace (A * D * A) =
+        Matrix.trace (D * A * A) := by
+    simpa [Matrix.mul_assoc] using
+      (trace_cyclic_list (n := ι) [A] [D, A])
+  have hAAD :
+      Matrix.trace (A * A * D) =
+        Matrix.trace (D * A * A) := by
+    simpa [Matrix.mul_assoc] using
+      (trace_cyclic_list (n := ι) [A, A] [D])
+  calc
+    Matrix.trace ((D + A) ^ 3) =
+        Matrix.trace
+          (D * D * D + D * D * A + D * A * D + D * A * A +
+           A * D * D + A * D * A + A * A * D + A * A * A) := by
+      rw [hexpand]
+    _ = Matrix.trace (D * D * D) +
+          3 * Matrix.trace (D * D * A) +
+          3 * Matrix.trace (D * A * A) +
+          Matrix.trace (A * A * A) := by
+      simp only [Matrix.trace_add]
+      rw [hDAD, hADD, hADA, hAAD]
+      ring
+
+theorem realAxisMultiEdgeDiagonal_sq_mul_adjacency_trace_zero
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+      (realAxisMultiEdgeDiagonal m *
+       realAxisMultiEdgeDiagonal m *
+       realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) = 0 := by
+  classical
+  simp [Matrix.trace, Matrix.mul_apply,
+    realAxisMultiEdgeDiagonal,
+    realAxisMultiEdgeAdjacency_diagonal]
+
+theorem realAxisMultiEdgeOperator_trace_three_split
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ 3) =
+      Matrix.trace (realAxisMultiEdgeDiagonal m *
+        realAxisMultiEdgeDiagonal m *
+        realAxisMultiEdgeDiagonal m) +
+      3 * Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) +
+      Matrix.trace
+        (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+         realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) := by
+  let D := realAxisMultiEdgeDiagonal m
+  let A := realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide
+  have hsplit := realAxisMultiEdge_trace_cube_split_noncomm D A
+  have hzero : Matrix.trace (D * D * A) = 0 := by
+    dsimp [D, A]
+    exact realAxisMultiEdgeDiagonal_sq_mul_adjacency_trace_zero
+      m angleOfSide axisOfFaceSide
+  have hop :
+      realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide = D + A := rfl
+  calc
+    Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ 3) =
+        Matrix.trace ((D + A) ^ 3) := by
+      rw [hop]
+    _ = Matrix.trace (D * D * D) +
+          3 * Matrix.trace (D * A * A) +
+          Matrix.trace (A * A * A) := by
+      rw [hsplit, hzero]
+      ring
+
 end EvgenyTheorem
