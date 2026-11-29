@@ -749,4 +749,177 @@ theorem realAxisMultiEdgeOperator_trace_closed_form
   rw [hsumVC]
   ring
 
+
+private theorem realAxisFace_eq_corner_O
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m)
+    (h : f.1 = (0, 0) ∨
+      f.2.1 = (0, 0) ∨ f.2.2 = (0, 0)) :
+    f = (((0, 0), (1, 0), (0, 1)) : Face) := by
+  have hs := realAxisFace_vertices_shape m f hf
+  rcases h with h | h | h
+  · have hsecond : f.2.1 = (1, 0) := by
+      rw [hs.1, h]
+    have hthird : f.2.2 = (0, 1) := by
+      rw [hs.2, h]
+    exact Prod.ext h (Prod.ext hsecond hthird)
+  · have hx : f.1.1 + 1 = 0 := by
+      simpa [hs.1] using congrArg Prod.fst h
+    omega
+  · have hy : f.1.2 + 1 = 0 := by
+      simpa [hs.2] using congrArg Prod.snd h
+    omega
+
+private theorem realAxisFace_eq_corner_X
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m)
+    (h : f.1 = (2 ^ m, 0) ∨
+      f.2.1 = (2 ^ m, 0) ∨
+      f.2.2 = (2 ^ m, 0)) :
+    f =
+      (((2 ^ m - 1, 0), (2 ^ m, 0),
+        (2 ^ m - 1, 1)) : Face) := by
+  have hs := realAxisFace_vertices_shape m f hf
+  have hb := face_bounds m f hf
+  rcases h with h | h | h
+  · have hx : f.2.1.1 ≤ 2 ^ m := hb.2.1.1
+    rw [hs.1] at hx
+    have heq := congrArg Prod.fst h
+    omega
+  · have hx : f.1.1 + 1 = 2 ^ m := by
+      simpa [hs.1] using congrArg Prod.fst h
+    have hy : f.1.2 = 0 := by
+      simpa [hs.1] using congrArg Prod.snd h
+    have hbase : f.1 = (2 ^ m - 1, 0) := by
+      apply Prod.ext
+      · omega
+      · exact hy
+    have hthird : f.2.2 = (2 ^ m - 1, 1) := by
+      rw [hs.2, hbase]
+    exact Prod.ext hbase (Prod.ext h hthird)
+  · have hy : f.1.2 + 1 = 0 := by
+      simpa [hs.2] using congrArg Prod.snd h
+    omega
+
+private theorem realAxisFace_eq_corner_Y
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m)
+    (h : f.1 = (0, 2 ^ m) ∨
+      f.2.1 = (0, 2 ^ m) ∨
+      f.2.2 = (0, 2 ^ m)) :
+    f =
+      (((0, 2 ^ m - 1), (1, 2 ^ m - 1),
+        (0, 2 ^ m)) : Face) := by
+  have hs := realAxisFace_vertices_shape m f hf
+  have hb := face_bounds m f hf
+  rcases h with h | h | h
+  · have hy : f.2.2.2 ≤ 2 ^ m := hb.2.2.2
+    rw [hs.2] at hy
+    have heq := congrArg Prod.snd h
+    omega
+  · have hx : f.1.1 + 1 = 0 := by
+      simpa [hs.1] using congrArg Prod.fst h
+    omega
+  · have hx : f.1.1 = 0 := by
+      simpa [hs.2] using congrArg Prod.fst h
+    have hy : f.1.2 + 1 = 2 ^ m := by
+      simpa [hs.2] using congrArg Prod.snd h
+    have hbase : f.1 = (0, 2 ^ m - 1) := by
+      apply Prod.ext
+      · exact hx
+      · omega
+    have hsecond : f.2.1 = (1, 2 ^ m - 1) := by
+      rw [hs.1, hbase]
+    exact Prod.ext hbase (Prod.ext hsecond h)
+
+
+private theorem facesExact_nodup_local (m : ℕ) :
+    (facesExact m).Nodup := by
+  have hflux :
+      List.Pairwise (fun e₁ e₂ : Point × Point => e₁ ≠ e₂)
+        (fluxEdges m) :=
+    List.nodup_iff_pairwise_ne.mp (fluxEdges_nodup m)
+  have hpair :
+      List.Pairwise
+        (fun f g : Face => fluxEdge f ≠ fluxEdge g)
+        (facesExact m) := by
+    simpa only [fluxEdges, List.pairwise_map] using hflux
+  exact List.nodup_iff_pairwise_ne.mpr <|
+    hpair.imp (by
+      intro f g hne hEq
+      exact hne (congrArg fluxEdge hEq))
+
+private theorem realAxisFaceIncidenceCount_eq_one_of_unique
+    (m : ℕ) (p : Point) (f₀ : Face)
+    (hf₀ : f₀ ∈ facesExact m)
+    (hp₀ : p = f₀.1 ∨ p = f₀.2.1 ∨ p = f₀.2.2)
+    (hunique : ∀ f, f ∈ facesExact m →
+      (p = f.1 ∨ p = f.2.1 ∨ p = f.2.2) → f = f₀) :
+    realAxisFaceIncidenceCount m p = 1 := by
+  classical
+  unfold realAxisFaceIncidenceCount
+  rw [length_filter_eq_sum]
+  rw [← List.sum_toFinset _ (facesExact_nodup_local m)]
+  simp only [decide_eq_true_eq]
+  rw [Finset.sum_eq_single f₀]
+  · simp [hp₀]
+  · intro f hf hne
+    have hfalse : ¬ (p = f.1 ∨ p = f.2.1 ∨ p = f.2.2) := by
+      intro h
+      exact hne (hunique f (List.mem_toFinset.mp hf) h)
+    simp [hfalse]
+  · intro hnot
+    exact (hnot (List.mem_toFinset.mpr hf₀)).elim
+
+theorem realAxisFaceIncidenceCount_corner_O (m : ℕ) :
+    realAxisFaceIncidenceCount m (0, 0) = 1 := by
+  let f₀ : Face := (((0, 0), (1, 0), (0, 1)))
+  have hf₀ : f₀ ∈ facesExact m := by
+    obtain ⟨f, hf, hEq⟩ := face_corner_O m
+    simpa [f₀] using hEq ▸ hf
+  apply realAxisFaceIncidenceCount_eq_one_of_unique m (0, 0) f₀ hf₀
+  · simp [f₀]
+  · intro f hf hp
+    apply realAxisFace_eq_corner_O m f hf
+    simpa only [eq_comm] using hp
+
+theorem realAxisFaceIncidenceCount_corner_X (m : ℕ) :
+    realAxisFaceIncidenceCount m (2 ^ m, 0) = 1 := by
+  let f₀ : Face :=
+    (((2 ^ m - 1, 0), (2 ^ m, 0), (2 ^ m - 1, 1)))
+  have hf₀ : f₀ ∈ facesExact m := by
+    obtain ⟨f, hf, hEq⟩ := face_corner_X m
+    simpa [f₀] using hEq ▸ hf
+  apply realAxisFaceIncidenceCount_eq_one_of_unique m (2 ^ m, 0) f₀ hf₀
+  · simp [f₀]
+  · intro f hf hp
+    apply realAxisFace_eq_corner_X m f hf
+    simpa only [eq_comm] using hp
+
+theorem realAxisFaceIncidenceCount_corner_Y (m : ℕ) :
+    realAxisFaceIncidenceCount m (0, 2 ^ m) = 1 := by
+  let f₀ : Face :=
+    (((0, 2 ^ m - 1), (1, 2 ^ m - 1), (0, 2 ^ m)))
+  have hf₀ : f₀ ∈ facesExact m := by
+    obtain ⟨f, hf, hEq⟩ := face_corner_Y m
+    simpa [f₀] using hEq ▸ hf
+  apply realAxisFaceIncidenceCount_eq_one_of_unique m (0, 2 ^ m) f₀ hf₀
+  · simp [f₀]
+  · intro f hf hp
+    apply realAxisFace_eq_corner_Y m f hf
+    simpa only [eq_comm] using hp
+
+
+theorem realAxisMultiEdgeDegree_corner_O (m : ℕ) :
+    realAxisMultiEdgeDegree m (0, 0) = 2 := by
+  rw [realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount,
+    realAxisFaceIncidenceCount_corner_O]
+
+theorem realAxisMultiEdgeDegree_corner_X (m : ℕ) :
+    realAxisMultiEdgeDegree m (2 ^ m, 0) = 2 := by
+  rw [realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount,
+    realAxisFaceIncidenceCount_corner_X]
+
+theorem realAxisMultiEdgeDegree_corner_Y (m : ℕ) :
+    realAxisMultiEdgeDegree m (0, 2 ^ m) = 2 := by
+  rw [realAxisMultiEdgeDegree_eq_two_mul_faceIncidenceCount,
+    realAxisFaceIncidenceCount_corner_Y]
+
 end EvgenyTheorem
