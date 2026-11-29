@@ -9,6 +9,8 @@ import EvgenyTheorem.Graph.Sierpinski
 import EvgenyTheorem.SanityChecks
 import EvgenyTheorem.SU2
 import EvgenyTheorem.Operator
+import EvgenyTheorem.GeneralAxes
+import EvgenyTheorem.GeneralAxesOperator
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
