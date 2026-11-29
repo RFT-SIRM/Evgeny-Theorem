@@ -3506,4 +3506,542 @@ private theorem realAxisMultiEdgeDiagonal_trace_mul_spinBlock
   intro v hv
   ring
 
+
+
+private theorem matrix_list_sum_map_mul_right_local
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (xs : List (Matrix ι ι ℂ)) (A : Matrix ι ι ℂ) :
+    (xs.map fun X => X * A).sum = xs.sum * A := by
+  induction xs with
+  | nil =>
+      simp
+  | cons X xs ih =>
+      simp only [List.map_cons, List.sum_cons, ih, add_mul]
+
+private theorem trace_left_mul_list_sum_square_orthogonal
+    {ι α : Type*} [Fintype ι] [DecidableEq ι]
+    (D : Matrix ι ι ℂ)
+    (xs : List α)
+    (F : α → Matrix ι ι ℂ)
+    (hxs : xs.Nodup)
+    (horth : ∀ a ∈ xs, ∀ b ∈ xs, a ≠ b →
+      Matrix.trace (D * F a * F b) = 0) :
+    Matrix.trace
+        (D * ((xs.map F).sum * (xs.map F).sum)) =
+      (xs.map fun a => Matrix.trace (D * F a * F a)).sum := by
+  induction xs with
+  | nil =>
+      simp
+  | cons a xs ih =>
+      have hparts := List.nodup_cons.mp hxs
+      have horthTail :
+          ∀ x ∈ xs, ∀ y ∈ xs, x ≠ y →
+            Matrix.trace (D * F x * F y) = 0 := by
+        intro x hx y hy hxy
+        exact horth x (by simp [hx]) y (by simp [hy]) hxy
+      have hcrossLeft :
+          Matrix.trace (D * F a * (xs.map F).sum) = 0 := by
+        rw [← matrix_list_sum_map_mul_left (xs.map F) (D * F a)]
+        rw [trace_sum_list]
+        apply List.sum_eq_zero
+        intro z hz
+        obtain ⟨M, hM, rfl⟩ := List.mem_map.mp hz
+        obtain ⟨N, hN, rfl⟩ := List.mem_map.mp hM
+        obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hN
+        have hne : a ≠ b := by
+          intro hab
+          apply hparts.1
+          simpa [hab] using hb
+        exact horth a (by simp) b (by simp [hb]) hne
+      have hcrossRight :
+          Matrix.trace (D * (xs.map F).sum * F a) = 0 := by
+        calc
+          _ = Matrix.trace (D * ((xs.map F).sum * F a)) := by
+            rw [Matrix.mul_assoc]
+          _ = Matrix.trace
+              (D * ((xs.map F).map (fun X => X * F a)).sum) := by
+            rw [← matrix_list_sum_map_mul_right_local (xs.map F) (F a)]
+          _ = Matrix.trace
+              ((((xs.map F).map (fun X => X * F a)).map
+                (fun X => D * X)).sum) := by
+            rw [← matrix_list_sum_map_mul_left
+              ((xs.map F).map (fun X => X * F a)) D]
+          _ = Matrix.trace
+              ((xs.map fun b => D * (F b * F a)).sum) := by
+            simp only [List.map_map, Function.comp_def]
+          _ = 0 := by
+            rw [trace_sum_list]
+            apply List.sum_eq_zero
+            intro z hz
+            obtain ⟨M, hM, rfl⟩ := List.mem_map.mp hz
+            obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hM
+            have hne : b ≠ a := by
+              intro hba
+              apply hparts.1
+              simpa [hba] using hb
+            simpa [Matrix.mul_assoc] using
+              horth b (by simp [hb]) a (by simp) hne
+      have hexpand :
+          D * ((F a + (xs.map F).sum) *
+            (F a + (xs.map F).sum)) =
+          D * F a * F a +
+            D * F a * (xs.map F).sum +
+            D * (xs.map F).sum * F a +
+            D * (xs.map F).sum * (xs.map F).sum := by
+        noncomm_ring
+      calc
+        Matrix.trace
+            (D * (((a :: xs).map F).sum *
+              ((a :: xs).map F).sum)) =
+            Matrix.trace
+              (D * ((F a + (xs.map F).sum) *
+                (F a + (xs.map F).sum))) := by
+          simp only [List.map_cons, List.sum_cons]
+        _ = Matrix.trace (D * F a * F a) +
+              Matrix.trace
+                (D * ((xs.map F).sum * (xs.map F).sum)) := by
+          rw [hexpand]
+          simp only [Matrix.trace_add]
+          rw [hcrossLeft, hcrossRight]
+          simp only [Matrix.mul_assoc]
+          ring
+        _ = ((a :: xs).map fun x =>
+              Matrix.trace (D * F x * F x)).sum := by
+          simp only [List.map_cons, List.sum_cons]
+          rw [ih hparts.2 horthTail]
+
+
+private theorem sum_weighted_two_point_indicator
+    {α : Type*} [DecidableEq α]
+    (s : Finset α) (f : α → ℕ) (a b : α)
+    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) :
+    (∑ x ∈ s, f x * (if x = a ∨ x = b then 1 else 0)) =
+      f a + f b := by
+  classical
+  have hsplit (x : α) :
+      f x * (if x = a ∨ x = b then 1 else 0) =
+        (if x = a then f x else 0) +
+        (if x = b then f x else 0) := by
+    by_cases hxa : x = a
+    · simp [hxa, hab]
+    · by_cases hxb : x = b
+      · simp [hxb, hxa, hab.symm]
+      · simp [hxa, hxb]
+  simp_rw [hsplit]
+  rw [Finset.sum_add_distrib]
+  have hsumA :
+      (∑ x ∈ s, if x = a then f x else 0) = f a := by
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro x hx hxa
+      simp [hxa]
+    · intro hna
+      exact (hna ha).elim
+  have hsumB :
+      (∑ x ∈ s, if x = b then f x else 0) = f b := by
+    rw [Finset.sum_eq_single b]
+    · simp
+    · intro x hx hxb
+      simp [hxb]
+    · intro hnb
+      exact (hnb hb).elim
+  rw [hsumA, hsumB]
+
+
+private theorem realAxisMultiEdgeDegree_sq_sum_eq_edge_endpoint_sum
+    (m : ℕ) :
+    (∑ v : Vertex m,
+      realAxisMultiEdgeDegree m (vpt v) ^ 2) =
+    ((realAxisAllFaceSideEdges m).toFinset).sum
+      (fun e : Point × Point =>
+        realAxisMultiEdgeDegree m e.1 +
+          realAxisMultiEdgeDegree m e.2) := by
+  classical
+  let E : Finset (Point × Point) :=
+    (realAxisAllFaceSideEdges m).toFinset
+  let V := (vertexOrder m).toFinset
+  change
+    (∑ v : Vertex m,
+      realAxisMultiEdgeDegree m (vpt v) ^ 2) =
+    E.sum (fun e : Point × Point =>
+      realAxisMultiEdgeDegree m e.1 +
+        realAxisMultiEdgeDegree m e.2)
+  have hswap :
+      (∑ p ∈ V,
+        E.sum (fun e : Point × Point =>
+          realAxisMultiEdgeDegree m p *
+            (if e.1 = p ∨ e.2 = p then 1 else 0))) =
+      E.sum (fun e : Point × Point =>
+        ∑ p ∈ V,
+          realAxisMultiEdgeDegree m p *
+            (if e.1 = p ∨ e.2 = p then 1 else 0)) := by
+    rw [Finset.sum_comm]
+  calc
+    _ = ∑ p ∈ V, realAxisMultiEdgeDegree m p ^ 2 :=
+      sum_vertex_eq_sum_points (m := m)
+        (f := fun p : Point => realAxisMultiEdgeDegree m p ^ 2)
+    _ = ∑ p ∈ V,
+          realAxisMultiEdgeDegree m p *
+            (E.sum (fun e : Point × Point =>
+              if e.1 = p ∨ e.2 = p then 1 else 0)) := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      have hdegree :=
+        realAxisMultiEdgeDegree_as_finset_sum m p
+      calc
+        realAxisMultiEdgeDegree m p ^ 2 =
+            realAxisMultiEdgeDegree m p *
+              realAxisMultiEdgeDegree m p := by ring
+        _ = realAxisMultiEdgeDegree m p *
+              (E.sum (fun e : Point × Point =>
+                if e.1 = p ∨ e.2 = p then 1 else 0)) := by
+          congr 1
+    _ = ∑ p ∈ V,
+          E.sum (fun e : Point × Point =>
+            realAxisMultiEdgeDegree m p *
+              (if e.1 = p ∨ e.2 = p then 1 else 0)) := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      rw [Finset.mul_sum]
+    _ = E.sum (fun e : Point × Point =>
+          ∑ p ∈ V,
+            realAxisMultiEdgeDegree m p *
+              (if e.1 = p ∨ e.2 = p then 1 else 0)) := hswap
+    _ = E.sum (fun e : Point × Point =>
+          realAxisMultiEdgeDegree m e.1 +
+            realAxisMultiEdgeDegree m e.2) := by
+      apply Finset.sum_congr rfl
+      intro e he
+      have heList : e ∈ realAxisAllFaceSideEdges m := by
+        have heFinset : e ∈ (realAxisAllFaceSideEdges m).toFinset := by
+          simpa [E] using he
+        exact List.mem_toFinset.mp heFinset
+      have hAdj := realAxisAllFaceSideEdges_adjacent m e heList
+      have hEnds :=
+        EdgeB_mem m e.1.1 e.1.2 e.2.1 e.2.2 hAdj
+      have ha : e.1 ∈ V := by
+        change e.1 ∈ (vertexOrder m).toFinset
+        rw [List.mem_toFinset]
+        exact (mem_vertexOrder_iff m e.1).mpr hEnds.1
+      have hb : e.2 ∈ V := by
+        change e.2 ∈ (vertexOrder m).toFinset
+        rw [List.mem_toFinset]
+        exact (mem_vertexOrder_iff m e.2).mpr hEnds.2
+      have hne : e.1 ≠ e.2 := by
+        rcases List.mem_flatMap.mp heList with
+          ⟨f, hf, hside⟩
+        simp [realAxisFaceSideEdges] at hside
+        rcases hside with rfl | rfl | rfl
+        · exact realAxisFaceSideEdge_ne m f hf 0
+        · exact realAxisFaceSideEdge_ne m f hf 1
+        · exact realAxisFaceSideEdge_ne m f hf 2
+      simpa only [eq_comm] using
+        (sum_weighted_two_point_indicator
+          V
+          (fun q : Point => realAxisMultiEdgeDegree m q)
+          e.1 e.2 ha hb hne)
+
+
+private theorem realAxisFaceSideBlock_weighted_trace_sq
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) (side : Fin 3) :
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side *
+          realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side) =
+      2 *
+        (Complex.ofReal
+            (realAxisMultiEdgeDegree m
+              (realAxisFaceSideEdge f side).1) +
+         Complex.ofReal
+            (realAxisMultiEdgeDegree m
+              (realAxisFaceSideEdge f side).2)) := by
+  classical
+  let B := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f side
+  obtain ⟨a, b, ha, hb, hab, hdiag⟩ :=
+    realAxisFaceSideBlock_square_spinBlock_diagonal
+      m angleOfSide axisOfFaceSide f hf side
+  have hdiagB (v : Vertex m) :
+      spinBlock (B * B) v v =
+        if v = a then 1 else if v = b then 1 else 0 := by
+    simpa [B] using hdiag v
+  have htraceBlock (v : Vertex m) :
+      Matrix.trace (spinBlock (B * B) v v) =
+        if v = a then 2 else if v = b then 2 else 0 := by
+    rw [hdiagB v]
+    by_cases hva : v = a
+    · simp [hva, Matrix.trace]
+    · by_cases hvb : v = b
+      · simp [hva, hvb, hab.symm, Matrix.trace]
+      · simp [hva, hvb, Matrix.trace]
+  have hsplit (v : Vertex m) :
+      (if v = a then (2 : ℂ) else if v = b then 2 else 0) =
+        (if v = a then 2 else 0) +
+        (if v = b then 2 else 0) := by
+    by_cases hva : v = a
+    · simp [hva, hab]
+    · by_cases hvb : v = b
+      · simp [hva, hvb, hab.symm]
+      · simp [hva, hvb]
+  have hsumA :
+      (∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+          (if v = a then (2 : ℂ) else 0)) =
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt a)) * 2 := by
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro v hv hva
+      simp [hva]
+    · intro hna
+      exact (hna (Finset.mem_univ a)).elim
+  have hsumB :
+      (∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+          (if v = b then (2 : ℂ) else 0)) =
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt b)) * 2 := by
+    rw [Finset.sum_eq_single b]
+    · simp
+    · intro v hv hvb
+      simp [hvb]
+    · intro hnb
+      exact (hnb (Finset.mem_univ b)).elim
+  calc
+    Matrix.trace (realAxisMultiEdgeDiagonal m * B * B) =
+        Matrix.trace (realAxisMultiEdgeDiagonal m * (B * B)) := by
+      rw [Matrix.mul_assoc]
+    _ = ∑ v : Vertex m,
+          Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+            Matrix.trace (spinBlock (B * B) v v) :=
+      realAxisMultiEdgeDiagonal_trace_mul_spinBlock m _
+    _ = ∑ v : Vertex m,
+          Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+            ((if v = a then (2 : ℂ) else 0) +
+             (if v = b then 2 else 0)) := by
+      apply Finset.sum_congr rfl
+      intro v hv
+      rw [htraceBlock v, hsplit v]
+    _ = (∑ v : Vertex m,
+          Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+            (if v = a then (2 : ℂ) else 0)) +
+        (∑ v : Vertex m,
+          Complex.ofReal (realAxisMultiEdgeDegree m (vpt v)) *
+            (if v = b then 2 else 0)) := by
+      simp_rw [mul_add]
+      exact Finset.sum_add_distrib
+    _ = 2 *
+          (Complex.ofReal (realAxisMultiEdgeDegree m (vpt a)) +
+           Complex.ofReal (realAxisMultiEdgeDegree m (vpt b))) := by
+      rw [hsumA, hsumB]
+      ring
+    _ = 2 *
+          (Complex.ofReal
+              (realAxisMultiEdgeDegree m
+                (realAxisFaceSideEdge f side).1) +
+           Complex.ofReal
+              (realAxisMultiEdgeDegree m
+                (realAxisFaceSideEdge f side).2)) := by
+      rw [← ha, ← hb]
+
+
+private theorem list_sum_map_congr
+    {α β : Type*} [AddCommMonoid β]
+    (xs : List α) (f g : α → β)
+    (h : ∀ x ∈ xs, f x = g x) :
+    (xs.map f).sum = (xs.map g).sum := by
+  induction xs with
+  | nil =>
+      simp
+  | cons a xs ih =>
+      have ha := h a (by simp)
+      have htail : ∀ x ∈ xs, f x = g x := by
+        intro x hx
+        exact h x (by simp [hx])
+      simp only [List.map_cons, List.sum_cons]
+      rw [ha, ih htail]
+
+
+theorem realAxisMultiEdgeDiagonal_mul_adjacency_sq_trace_eq
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+          realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) =
+      Matrix.trace
+        (realAxisMultiEdgeDiagonal m * realAxisMultiEdgeDiagonal m) := by
+  classical
+  let xs := realAxisMultiEdgeSideIndices m
+  let F := realAxisMultiEdgeSideBlockAt m angleOfSide axisOfFaceSide
+  let G : Point × Point → ℂ := fun e =>
+    2 *
+      (Complex.ofReal (realAxisMultiEdgeDegree m e.1) +
+       Complex.ofReal (realAxisMultiEdgeDegree m e.2))
+  let E : Finset (Point × Point) :=
+    (realAxisAllFaceSideEdges m).toFinset
+  have hblocks :
+      xs.map F =
+        realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide := by
+    simp [xs, F, realAxisMultiEdgeSideIndices,
+      realAxisMultiEdgeSideBlocks, realAxisMultiEdgeSideBlockAt,
+      List.map_flatMap]
+  have hnodup : xs.Nodup :=
+    realAxisMultiEdgeSideIndices_nodup m
+  have horth :
+      ∀ x ∈ xs, ∀ y ∈ xs, x ≠ y →
+        Matrix.trace
+          (realAxisMultiEdgeDiagonal m * F x * F y) = 0 := by
+    intro x hx y hy hxy
+    have hIndex : (x.1, x.2) ≠ (y.1, y.2) := by
+      intro h
+      apply hxy
+      exact Prod.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
+    have hcross (v : Vertex m) :
+        spinBlock (F x * F y) v v = 0 := by
+      simpa [F, realAxisMultiEdgeSideBlockAt] using
+        realAxisFaceSideBlock_cross_spinBlock_diagonal
+          m angleOfSide axisOfFaceSide x.1 y.1
+          (realAxisMultiEdgeSideIndices_face_mem m hx)
+          (realAxisMultiEdgeSideIndices_face_mem m hy)
+          x.2 y.2 hIndex v
+    calc
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m * F x * F y) =
+          Matrix.trace
+            (realAxisMultiEdgeDiagonal m * (F x * F y)) := by
+        rw [Matrix.mul_assoc]
+      _ = ∑ v : Vertex m,
+            Complex.ofReal
+              (realAxisMultiEdgeDegree m (vpt v)) *
+              Matrix.trace (spinBlock (F x * F y) v v) :=
+        realAxisMultiEdgeDiagonal_trace_mul_spinBlock m _
+      _ = 0 := by
+        apply Finset.sum_eq_zero
+        intro v hv
+        simp [hcross v]
+  have htraceExpand :
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+            (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+             realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide)) =
+        (xs.map fun x =>
+          Matrix.trace
+            (realAxisMultiEdgeDiagonal m * F x * F x)).sum := by
+    change Matrix.trace
+      (realAxisMultiEdgeDiagonal m *
+        ((realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).sum *
+         (realAxisMultiEdgeSideBlocks m angleOfSide axisOfFaceSide).sum)) = _
+    rw [← hblocks]
+    exact trace_left_mul_list_sum_square_orthogonal
+      (realAxisMultiEdgeDiagonal m) xs F hnodup horth
+  have hself (x : Face × Fin 3) (hx : x ∈ xs) :
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m * F x * F x) =
+        G (realAxisFaceSideEdge x.1 x.2) := by
+    simpa [F, G, realAxisMultiEdgeSideBlockAt] using
+      realAxisFaceSideBlock_weighted_trace_sq
+        m angleOfSide axisOfFaceSide x.1
+        (realAxisMultiEdgeSideIndices_face_mem m hx) x.2
+  have hsumEndpoint :
+      E.sum (fun e : Point × Point =>
+        Complex.ofReal (realAxisMultiEdgeDegree m e.1) +
+          Complex.ofReal (realAxisMultiEdgeDegree m e.2)) =
+      ∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2) := by
+    calc
+      _ = E.sum (fun e : Point × Point =>
+            ((realAxisMultiEdgeDegree m e.1 +
+              realAxisMultiEdgeDegree m e.2 : ℕ) : ℂ)) := by
+        apply Finset.sum_congr rfl
+        intro e he
+        simp
+      _ = ((E.sum (fun e : Point × Point =>
+            realAxisMultiEdgeDegree m e.1 +
+              realAxisMultiEdgeDegree m e.2) : ℕ) : ℂ) := by
+        simp
+      _ = ((∑ v : Vertex m,
+            realAxisMultiEdgeDegree m (vpt v) ^ 2 : ℕ) : ℂ) := by
+        exact congrArg (fun n : ℕ => (n : ℂ))
+          (realAxisMultiEdgeDegree_sq_sum_eq_edge_endpoint_sum m).symm
+      _ = ∑ v : Vertex m,
+            Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2) := by
+        simp
+  have hsumSelf :
+      (xs.map fun x =>
+        Matrix.trace
+          (realAxisMultiEdgeDiagonal m * F x * F x)).sum =
+      (2 : ℂ) *
+        ∑ v : Vertex m,
+          Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2) := by
+    calc
+      _ = (xs.map fun x =>
+            G (realAxisFaceSideEdge x.1 x.2)).sum := by
+        apply list_sum_map_congr
+        intro x hx
+        exact hself x hx
+      _ = ((realAxisAllFaceSideEdges m).map G).sum := by
+        simpa only [List.map_map, Function.comp_def] using
+          congrArg
+            (fun l : List (Point × Point) => (l.map G).sum)
+            (realAxisMultiEdgeSideIndices_map_edges m)
+      _ = E.sum G := by
+        change ((realAxisAllFaceSideEdges m).map G).sum =
+          (realAxisAllFaceSideEdges m).toFinset.sum G
+        rw [← List.sum_toFinset _
+          (realAxisAllFaceSideEdges_nodup m)]
+      _ = (2 : ℂ) *
+            E.sum (fun e : Point × Point =>
+              Complex.ofReal (realAxisMultiEdgeDegree m e.1) +
+              Complex.ofReal (realAxisMultiEdgeDegree m e.2)) := by
+        simp [G, Finset.mul_sum]
+      _ = (2 : ℂ) *
+            ∑ v : Vertex m,
+              Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2) := by
+        rw [hsumEndpoint]
+  calc
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+          realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) =
+        Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+            (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+             realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide)) := by
+      rw [Matrix.mul_assoc]
+    _ = (xs.map fun x =>
+          Matrix.trace
+            (realAxisMultiEdgeDiagonal m * F x * F x)).sum :=
+      htraceExpand
+    _ = (2 : ℂ) *
+          ∑ v : Vertex m,
+            Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2) :=
+      hsumSelf
+    _ = Matrix.trace
+          (realAxisMultiEdgeDiagonal m * realAxisMultiEdgeDiagonal m) := by
+      rw [realAxisMultiEdgeDiagonal_trace_sq]
+
+
+theorem realAxisMultiEdgeOperator_trace_three_split_closed
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3) :
+    Matrix.trace
+        (realAxisMultiEdgeOperator m angleOfSide axisOfFaceSide ^ 3) =
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+           realAxisMultiEdgeDiagonal m *
+           realAxisMultiEdgeDiagonal m) +
+        3 * Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+           realAxisMultiEdgeDiagonal m) +
+        Matrix.trace
+          (realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+           realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide *
+           realAxisMultiEdgeAdjacency m angleOfSide axisOfFaceSide) := by
+  rw [realAxisMultiEdgeOperator_trace_three_split,
+    realAxisMultiEdgeDiagonal_mul_adjacency_sq_trace_eq]
+
+
 end EvgenyTheorem
