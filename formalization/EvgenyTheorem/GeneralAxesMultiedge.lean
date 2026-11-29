@@ -1707,4 +1707,38 @@ theorem realAxisMultiEdgeOperator_trace_two_split
     _ = Matrix.trace (D * D) + Matrix.trace (A * A) := by
       simp [Matrix.trace_add, hDA, hAD]
 
+
+/-- The squared degree-diagonal trace is twice the sum of squared
+occurrence degrees over the geometric vertices. -/
+theorem realAxisMultiEdgeDiagonal_trace_sq
+    (m : ℕ) :
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeDiagonal m) =
+      (2 : ℂ) *
+        ∑ v : Vertex m,
+          Complex.ofReal
+            (realAxisMultiEdgeDegree m (vpt v) ^ 2) := by
+  classical
+  have htrace :
+      Matrix.trace
+          (realAxisMultiEdgeDiagonal m *
+            realAxisMultiEdgeDiagonal m) =
+        ∑ u : HilbertIndex m,
+          (Complex.ofReal
+            (realAxisMultiEdgeDegree m (realAxisHilbertPoint u))) ^ 2 := by
+    simp [Matrix.trace, Matrix.mul_apply,
+      realAxisMultiEdgeDiagonal, pow_two]
+  rw [htrace]
+  simp only [HilbertIndex, Fintype.sum_prod_type]
+  have hpoint (v : Vertex m) (s : C2) :
+      realAxisHilbertPoint (v, s) = vpt v := rfl
+  simp_rw [hpoint]
+  simp only [Fin.sum_univ_two]
+  simp only [← two_mul]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro v hv
+  rw [Complex.ofReal_pow]
+
 end EvgenyTheorem
