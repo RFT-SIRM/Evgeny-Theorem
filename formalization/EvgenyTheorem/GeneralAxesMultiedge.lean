@@ -4172,4 +4172,45 @@ theorem realAxisMultiEdgeAdjacency_trace_cube_ordered_expansion
             blocks
             (fun E => B * C * E)
 
+
+private def realAxisDot3_local (a b : RealAxis3) : ℝ :=
+  a.x * b.x + a.y * b.y + a.z * b.z
+
+private def realAxisTriple3_local (a b c : RealAxis3) : ℝ :=
+  (a.y * b.z - a.z * b.y) * c.x +
+  (a.z * b.x - a.x * b.z) * c.y +
+  (a.x * b.y - a.y * b.x) * c.z
+
+theorem realAxisRotation_trace_three_product
+    (a b c : RealAxis3) (α β γ : ℝ) :
+    Matrix.trace
+      (realAxisRotation a α *
+       realAxisRotation b β *
+       realAxisRotation c γ) =
+    (2 : ℂ) * Complex.ofReal (
+      Real.cos (α / 2) * Real.cos (β / 2) * Real.cos (γ / 2)
+      - Real.cos (γ / 2) * Real.sin (α / 2) * Real.sin (β / 2) *
+          realAxisDot3_local a b
+      - Real.cos (α / 2) * Real.sin (β / 2) * Real.sin (γ / 2) *
+          realAxisDot3_local b c
+      - Real.cos (β / 2) * Real.sin (α / 2) * Real.sin (γ / 2) *
+          realAxisDot3_local a c
+      - Real.sin (α / 2) * Real.sin (β / 2) * Real.sin (γ / 2) *
+          realAxisTriple3_local a b c) := by
+  have hI2 : (Complex.I : ℂ) ^ 2 = -1 := by
+    rw [pow_two, Complex.I_mul_I]
+  have hI4 : (Complex.I : ℂ) ^ 4 = 1 := by
+    calc
+      (Complex.I : ℂ) ^ 4 = ((Complex.I : ℂ) ^ 2) ^ 2 := by ring
+      _ = (-1 : ℂ) ^ 2 := by rw [hI2]
+      _ = 1 := by norm_num
+  simp [realAxisRotation, su2Rotation, realAxisPauli,
+    realAxisDot3_local, realAxisTriple3_local,
+    Matrix.trace, Matrix.mul_apply, Matrix.smul_apply,
+    Matrix.one_apply, Fin.sum_univ_two]
+  ring_nf
+  simp [hI2, hI4]
+  ring
+
+
 end EvgenyTheorem
