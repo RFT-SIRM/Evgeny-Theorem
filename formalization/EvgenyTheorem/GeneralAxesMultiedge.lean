@@ -2015,4 +2015,48 @@ theorem pdeg_square_sum_closed_form (m : ℕ) :
       have hpow : 0 < 3 ^ m :=
         pow_pos (by decide : 0 < (3 : ℕ)) m
       omega
+
+
+theorem realAxisMultiEdgeDiagonal_trace_sq_closed_form (m : ℕ) :
+    Matrix.trace
+        (realAxisMultiEdgeDiagonal m *
+          realAxisMultiEdgeDiagonal m) =
+      (48 * (3 : ℂ) ^ m - 24) := by
+  rw [realAxisMultiEdgeDiagonal_trace_sq]
+  have hsum :
+      (∑ v : Vertex m,
+        realAxisMultiEdgeDegree m (vpt v) ^ 2) =
+      24 * 3 ^ m - 12 := by
+    calc
+      _ = ∑ v : Vertex m, (pdeg m (vpt v)) ^ 2 := by
+        apply Finset.sum_congr rfl
+        intro v hv
+        rw [realAxisMultiEdgeDegree_eq_pdeg m (vpt v) (vpt_mem v)]
+      _ = ∑ p ∈ (vertexOrder m).toFinset, (pdeg m p) ^ 2 :=
+        sum_vertex_eq_sum_points (fun p : Point => (pdeg m p) ^ 2)
+      _ = 24 * 3 ^ m - 12 :=
+        pdeg_square_sum_closed_form m
+  have hsumC :
+      (∑ v : Vertex m,
+        Complex.ofReal (realAxisMultiEdgeDegree m (vpt v) ^ 2)) =
+      (24 * (3 : ℂ) ^ m - 12) := by
+    calc
+      _ = (∑ v : Vertex m,
+          (realAxisMultiEdgeDegree m (vpt v) ^ 2 : ℂ)) := by
+        simp
+      _ = ((∑ v : Vertex m,
+          realAxisMultiEdgeDegree m (vpt v) ^ 2 : ℕ) : ℂ) := by
+        simp
+      _ = ((24 * 3 ^ m - 12 : ℕ) : ℂ) := by
+        rw [hsum]
+      _ = 24 * (3 : ℂ) ^ m - 12 := by
+        have hp : 0 < 3 ^ m :=
+          pow_pos (by decide : 0 < (3 : ℕ)) m
+        have h12 : 12 ≤ 24 * 3 ^ m := by omega
+        rw [Nat.cast_sub h12]
+        push_cast
+        ring
+  rw [hsumC]
+  ring
+
 end EvgenyTheorem
