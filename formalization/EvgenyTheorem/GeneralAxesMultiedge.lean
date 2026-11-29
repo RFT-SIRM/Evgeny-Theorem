@@ -4214,60 +4214,71 @@ theorem realAxisRotation_trace_three_product
 
 
 
-/-- The three oriented side blocks of one elementary face compose
-around its directed cycle. -/
-theorem realAxisFaceSideBlocks_cycle_trace
+/-- Three face-side blocks whose directed edges form a cycle compose
+around that directed cycle, even when the three occurrences belong to
+different elementary faces. -/
+theorem realAxisFaceSideBlocks_directed_cycle_trace
     (m : ℕ)
     (angleOfSide : Fin 3 → ℝ)
     (axisOfFaceSide : Face → Fin 3 → RealAxis3)
-    (f : Face) (hf : f ∈ facesExact m) :
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 : (realAxisFaceSideEdge f0 s0).2 =
+      (realAxisFaceSideEdge f1 s1).1)
+    (h12 : (realAxisFaceSideEdge f1 s1).2 =
+      (realAxisFaceSideEdge f2 s2).1)
+    (h20 : (realAxisFaceSideEdge f2 s2).2 =
+      (realAxisFaceSideEdge f0 s0).1) :
     Matrix.trace
-      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0 *
-       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1 *
-       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2) =
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) =
     - Matrix.trace
-      (realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0 *
-       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1 *
-       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2) := by
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) := by
   classical
-  let B0 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0
-  let B1 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1
-  let B2 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2
-  let U0 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0
-  let U1 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1
-  let U2 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2
+  let B0 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0
+  let B1 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1
+  let B2 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2
+  let U0 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0
+  let U1 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1
+  let U2 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2
 
   obtain ⟨a, b, ha, hb, hab, hB0⟩ :=
     realAxisFaceSideBlock_spinBlock
-      m angleOfSide axisOfFaceSide f hf 0
+      m angleOfSide axisOfFaceSide f0 hf0 s0
   obtain ⟨b', c, hb', hc, hbc, hB1⟩ :=
     realAxisFaceSideBlock_spinBlock
-      m angleOfSide axisOfFaceSide f hf 1
+      m angleOfSide axisOfFaceSide f1 hf1 s1
   obtain ⟨c', a', hc', ha', hca, hB2⟩ :=
     realAxisFaceSideBlock_spinBlock
-      m angleOfSide axisOfFaceSide f hf 2
+      m angleOfSide axisOfFaceSide f2 hf2 s2
 
   have hbb : b = b' := by
     apply vpt_injective m
     calc
-      vpt b = (realAxisFaceSideEdge f 0).2 := hb
-      _ = (realAxisFaceSideEdge f 1).1 := by rfl
+      vpt b = (realAxisFaceSideEdge f0 s0).2 := hb
+      _ = (realAxisFaceSideEdge f1 s1).1 := h01
       _ = vpt b' := hb'.symm
   subst b'
 
   have hcc : c = c' := by
     apply vpt_injective m
     calc
-      vpt c = (realAxisFaceSideEdge f 1).2 := hc
-      _ = (realAxisFaceSideEdge f 2).1 := by rfl
+      vpt c = (realAxisFaceSideEdge f1 s1).2 := hc
+      _ = (realAxisFaceSideEdge f2 s2).1 := h12
       _ = vpt c' := hc'.symm
   subst c'
 
   have haa : a = a' := by
     apply vpt_injective m
     calc
-      vpt a = (realAxisFaceSideEdge f 0).1 := ha
-      _ = (realAxisFaceSideEdge f 2).2 := by rfl
+      vpt a = (realAxisFaceSideEdge f0 s0).1 := ha
+      _ = (realAxisFaceSideEdge f2 s2).2 := h20.symm
       _ = vpt a' := ha'.symm
   subst a'
 
@@ -4432,5 +4443,24 @@ theorem realAxisFaceSideBlocks_cycle_trace
     _ = - Matrix.trace (U0 * U1 * U2) := by
       rw [Matrix.mul_assoc]
       simp
+
+/-- The three oriented side blocks of one elementary face compose
+around its directed cycle. -/
+theorem realAxisFaceSideBlocks_cycle_trace
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) :
+    Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f 2) =
+    - Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2) := by
+  exact realAxisFaceSideBlocks_directed_cycle_trace
+    m angleOfSide axisOfFaceSide f f f hf hf hf 0 1 2
+    (by rfl) (by rfl) (by rfl)
 
 end EvgenyTheorem
