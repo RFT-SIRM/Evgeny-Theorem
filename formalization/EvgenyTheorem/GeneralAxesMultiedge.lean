@@ -4680,6 +4680,62 @@ theorem realAxisFaceSideBlocks_cycle_six_orderings_trace
       _ = - Matrix.trace (U0 * U1 * U2) := hreverse
 
 
+/-- The six ordered terms associated with one undirected
+face-side triangle sum to six times its oriented SU(2) trace. -/
+theorem realAxisFaceSideBlocks_cycle_six_orderings_sum
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 :
+      (realAxisFaceSideEdge f0 s0).2 =
+        (realAxisFaceSideEdge f1 s1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 s1).2 =
+        (realAxisFaceSideEdge f2 s2).1)
+    (h20 :
+      (realAxisFaceSideEdge f2 s2).2 =
+        (realAxisFaceSideEdge f0 s0).1) :
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) +
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) +
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1) +
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) +
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) +
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1) =
+      -6 * Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) := by
+  obtain ⟨h012, h120, h201, h210, h102, h021⟩ :=
+    realAxisFaceSideBlocks_cycle_six_orderings_trace
+      m angleOfSide axisOfFaceSide f0 f1 f2
+      hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
+  rw [h012, h120, h201, h210, h102, h021]
+  ring
+
+
 /-- The three oriented side blocks of one elementary face compose
 around its directed cycle. -/
 theorem realAxisFaceSideBlocks_cycle_trace
