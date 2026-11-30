@@ -4797,6 +4797,23 @@ theorem realAxisFace_is_child
               rw [hpi]
             _ = f := hgf
 
+
+/-- No exact face at positive level has both base coordinates odd.
+The three child positions have parity (even,even), (odd,even),
+and (even,odd). -/
+theorem realAxisFace_base_not_odd_odd
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact m)
+    (hm : 0 < m) :
+    ¬ (f.1.1 % 2 = 1 ∧ f.1.2 % 2 = 1) := by
+  have hlevel : m - 1 + 1 = m := by omega
+  have hf' : f ∈ facesExact ((m - 1) + 1) := by
+    rw [hlevel]
+    exact hf
+  obtain ⟨p, hp, i, hchild⟩ :=
+    realAxisFace_is_child (m - 1) f hf'
+  rw [← hchild]
+  fin_cases i <;> simp [realAxisFaceChild] <;> omega
+
 /-- The three sides facing the central downward triangular hole
 form a directed cycle for every parent face and every level. -/
 theorem realAxisDownFaceSideBlocks_cycle_trace
