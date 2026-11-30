@@ -4971,6 +4971,105 @@ theorem realAxisFaceSideBlocks_down_chain_parent
 
   exact ⟨p, hp, heq0.symm, hchild.symm, heq2.symm⟩
 
+
+/-- Every directed three-side cycle at positive level is either the
+oriented boundary of one upward face or the boundary of the downward
+hole associated with one parent face. The six side orders are listed
+explicitly, with their corresponding child-face assignments. -/
+theorem realAxisFaceSideBlocks_cycle_parent_classification
+    (m : ℕ) (hm : 0 < m)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 :
+      (realAxisFaceSideEdge f0 s0).2 =
+        (realAxisFaceSideEdge f1 s1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 s1).2 =
+        (realAxisFaceSideEdge f2 s2).1)
+    (h20 :
+      (realAxisFaceSideEdge f2 s2).2 =
+        (realAxisFaceSideEdge f0 s0).1) :
+    (s0 = 0 ∧ s1 = 1 ∧ s2 = 2 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (s0 = 1 ∧ s1 = 2 ∧ s2 = 0 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (s0 = 2 ∧ s1 = 0 ∧ s2 = 1 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (∃ p ∈ facesExact (m - 1),
+      s0 = 0 ∧ s1 = 2 ∧ s2 = 1 ∧
+      f0 = realAxisFaceChild p 2 ∧
+      f1 = realAxisFaceChild p 1 ∧
+      f2 = realAxisFaceChild p 0) ∨
+    (∃ p ∈ facesExact (m - 1),
+      s0 = 2 ∧ s1 = 1 ∧ s2 = 0 ∧
+      f0 = realAxisFaceChild p 1 ∧
+      f1 = realAxisFaceChild p 0 ∧
+      f2 = realAxisFaceChild p 2) ∨
+    (∃ p ∈ facesExact (m - 1),
+      s0 = 1 ∧ s1 = 0 ∧ s2 = 2 ∧
+      f0 = realAxisFaceChild p 0 ∧
+      f1 = realAxisFaceChild p 2 ∧
+      f2 = realAxisFaceChild p 1) := by
+  have hshape :=
+    realAxisFaceSideBlocks_cycle_base_shape
+      m f0 f1 f2 hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
+
+  rcases hshape with h012 | h120 | h201 | h021 | h210 | h102
+  · rcases h012 with
+      ⟨hs0, hs1, hs2, hx01, hy01, hx12, hy12⟩
+    have hbase01 : f0.1 = f1.1 := Prod.ext hx01 hy01
+    have hbase12 : f1.1 = f2.1 := Prod.ext hx12 hy12
+    have heq01 :=
+      realAxisFace_eq_of_base m hf0 hf1 hbase01
+    have heq12 :=
+      realAxisFace_eq_of_base m hf1 hf2 hbase12
+    exact Or.inl ⟨hs0, hs1, hs2, heq01, heq12⟩
+  · rcases h120 with
+      ⟨hs0, hs1, hs2, hx01, hy01, hx12, hy12⟩
+    have hbase01 : f0.1 = f1.1 := Prod.ext hx01 hy01
+    have hbase12 : f1.1 = f2.1 := Prod.ext hx12 hy12
+    have heq01 :=
+      realAxisFace_eq_of_base m hf0 hf1 hbase01
+    have heq12 :=
+      realAxisFace_eq_of_base m hf1 hf2 hbase12
+    exact Or.inr (Or.inl ⟨hs0, hs1, hs2, heq01, heq12⟩)
+  · rcases h201 with
+      ⟨hs0, hs1, hs2, hx01, hy01, hx12, hy12⟩
+    have hbase01 : f0.1 = f1.1 := Prod.ext hx01 hy01
+    have hbase12 : f1.1 = f2.1 := Prod.ext hx12 hy12
+    have heq01 :=
+      realAxisFace_eq_of_base m hf0 hf1 hbase01
+    have heq12 :=
+      realAxisFace_eq_of_base m hf1 hf2 hbase12
+    exact Or.inr (Or.inr (Or.inl ⟨hs0, hs1, hs2, heq01, heq12⟩))
+  · rcases h021 with
+      ⟨hs0, hs1, hs2, hx10, hy10, hx20, hy20⟩
+    obtain ⟨p, hp, hf1p, hf2p, hf0p⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent
+        m hm f1 f2 f0 hf1 hf2 hf0
+        (by simpa [hs1, hs2] using h12)
+        (by simpa [hs2, hs0] using h20)
+    exact Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩)))
+  · rcases h210 with
+      ⟨hs0, hs1, hs2, hx10, hy10, hx20, hy20⟩
+    obtain ⟨p, hp, hf0p, hf1p, hf2p⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent
+        m hm f0 f1 f2 hf0 hf1 hf2
+        (by simpa [hs0, hs1] using h01)
+        (by simpa [hs1, hs2] using h12)
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩))))
+  · rcases h102 with
+      ⟨hs0, hs1, hs2, hx10, hy10, hx20, hy20⟩
+    obtain ⟨p, hp, hf2p, hf0p, hf1p⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent
+        m hm f2 f0 f1 hf2 hf0 hf1
+        (by simpa [hs2, hs0] using h20)
+        (by simpa [hs0, hs1] using h01)
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩))))
+
 /-- The three sides facing the central downward triangular hole
 form a directed cycle for every parent face and every level. -/
 theorem realAxisDownFaceSideBlocks_cycle_trace
