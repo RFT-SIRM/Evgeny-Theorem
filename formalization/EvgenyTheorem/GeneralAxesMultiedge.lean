@@ -4988,7 +4988,6 @@ theorem realAxisFaceSideBlocks_down_chain_parent
   have heq2 :
       realAxisFaceChild p 2 = f2 :=
     realAxisFace_eq_of_base m hfChild2 hf2 hbase2
-
   exact ⟨p, hp, heq0.symm, hchild.symm, heq2.symm⟩
 
 
@@ -5115,6 +5114,90 @@ theorem realAxisFaceSideBlocks_cycle_parent_classification
         (by simpa [hs0, hs1] using h01)
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩))))
+
+
+/-- Every directed three-side cycle has a unique parent face in each
+downward-hole orientation. Upward cycles are the boundary of one face. -/
+theorem realAxisFaceSideBlocks_cycle_parent_classification_unique
+    (m : ℕ) (hm : 0 < m)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 :
+      (realAxisFaceSideEdge f0 s0).2 =
+        (realAxisFaceSideEdge f1 s1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 s1).2 =
+        (realAxisFaceSideEdge f2 s2).1)
+    (h20 :
+      (realAxisFaceSideEdge f2 s2).2 =
+        (realAxisFaceSideEdge f0 s0).1) :
+    (s0 = 0 ∧ s1 = 1 ∧ s2 = 2 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (s0 = 1 ∧ s1 = 2 ∧ s2 = 0 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (s0 = 2 ∧ s1 = 0 ∧ s2 = 1 ∧ f0 = f1 ∧ f1 = f2) ∨
+    (s0 = 0 ∧ s1 = 2 ∧ s2 = 1 ∧
+      ∃! p : Face,
+        p ∈ facesExact (m - 1) ∧
+        f0 = realAxisFaceChild p 2 ∧
+        f1 = realAxisFaceChild p 1 ∧
+        f2 = realAxisFaceChild p 0) ∨
+    (s0 = 2 ∧ s1 = 1 ∧ s2 = 0 ∧
+      ∃! p : Face,
+        p ∈ facesExact (m - 1) ∧
+        f0 = realAxisFaceChild p 1 ∧
+        f1 = realAxisFaceChild p 0 ∧
+        f2 = realAxisFaceChild p 2) ∨
+    (s0 = 1 ∧ s1 = 0 ∧ s2 = 2 ∧
+      ∃! p : Face,
+        p ∈ facesExact (m - 1) ∧
+        f0 = realAxisFaceChild p 0 ∧
+        f1 = realAxisFaceChild p 2 ∧
+        f2 = realAxisFaceChild p 1) := by
+  have hclass :=
+    realAxisFaceSideBlocks_cycle_parent_classification
+      m hm f0 f1 f2 hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
+  rcases hclass with h012 | h120 | h201 | h021 | h210 | h102
+  · exact Or.inl h012
+  · exact Or.inr (Or.inl h120)
+  · exact Or.inr (Or.inr (Or.inl h201))
+  · rcases h021 with
+      ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩
+    obtain ⟨q, hq, hq_unique⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent_unique
+        m hm f1 f2 f0 hf1 hf2 hf0
+        (by simpa [hs1, hs2] using h12)
+        (by simpa [hs2, hs0] using h20)
+    refine Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨hs0, hs1, hs2, ⟨q, ?_, ?_⟩⟩)))
+    · exact ⟨hq.1, hq.2.2.2, hq.2.1, hq.2.2.1⟩
+    · intro r hr
+      exact hq_unique r
+        ⟨hr.1, hr.2.2.1, hr.2.2.2, hr.2.1⟩
+  · rcases h210 with
+      ⟨p, hp, hs0, hs1, hs2, hf0p, hf1p, hf2p⟩
+    obtain ⟨q, hq, hq_unique⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent_unique
+        m hm f0 f1 f2 hf0 hf1 hf2
+        (by simpa [hs0, hs1] using h01)
+        (by simpa [hs1, hs2] using h12)
+    exact Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨hs0, hs1, hs2, ⟨q, hq, hq_unique⟩⟩))))
+  · rcases h102 with
+      ⟨p, hp, hs0, hs1, hs2, hf2p, hf0p, hf1p⟩
+    obtain ⟨q, hq, hq_unique⟩ :=
+      realAxisFaceSideBlocks_down_chain_parent_unique
+        m hm f2 f0 f1 hf2 hf0 hf1
+        (by simpa [hs2, hs0] using h20)
+        (by simpa [hs0, hs1] using h01)
+    refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      ⟨hs0, hs1, hs2, ⟨q, ?_, ?_⟩⟩))))
+    · exact ⟨hq.1, hq.2.2.1, hq.2.2.2, hq.2.1⟩
+    · intro r hr
+      exact hq_unique r
+        ⟨hr.1, hr.2.2.2, hr.2.1, hr.2.2.1⟩
+
 
 /-- The three sides facing the central downward triangular hole
 form a directed cycle for every parent face and every level. -/
