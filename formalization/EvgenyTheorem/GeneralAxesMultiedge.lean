@@ -4814,6 +4814,163 @@ theorem realAxisFace_base_not_odd_odd
   rw [← hchild]
   fin_cases i <;> simp [realAxisFaceChild] <;> omega
 
+
+/-- A directed chain of side occurrences 2,1,0 at positive level
+is formed by the right, lower-left, and upper-left children of one
+common parent face. -/
+theorem realAxisFaceSideBlocks_down_chain_parent
+    (m : ℕ) (hm : 0 < m)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (h01 :
+      (realAxisFaceSideEdge f0 2).2 =
+        (realAxisFaceSideEdge f1 1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 1).2 =
+        (realAxisFaceSideEdge f2 0).1) :
+    ∃ p ∈ facesExact (m - 1),
+      f0 = realAxisFaceChild p 1 ∧
+      f1 = realAxisFaceChild p 0 ∧
+      f2 = realAxisFaceChild p 2 := by
+  have hfs0 := realAxisFace_vertices_shape m f0 hf0
+  have hfs1 := realAxisFace_vertices_shape m f1 hf1
+  have hfs2 := realAxisFace_vertices_shape m f2 hf2
+
+  have h2_ne0 : (2 : Fin 3) ≠ (0 : Fin 3) := by decide
+  have h2_ne1 : (2 : Fin 3) ≠ (1 : Fin 3) := by decide
+  have h1_ne0 : (1 : Fin 3) ≠ (0 : Fin 3) := by decide
+
+  have h01x : f0.1.1 = f1.1.1 + 1 := by
+    have hx := congrArg (fun p : Point => p.1) h01
+    simpa [realAxisFaceSideEdge, h2_ne0, h2_ne1,
+      h1_ne0, hfs1.1] using hx
+
+  have h01y : f0.1.2 = f1.1.2 := by
+    have hy := congrArg (fun p : Point => p.2) h01
+    simpa [realAxisFaceSideEdge, h2_ne0, h2_ne1,
+      h1_ne0, hfs1.1] using hy
+
+  have h12x : f1.1.1 = f2.1.1 := by
+    have hx := congrArg (fun p : Point => p.1) h12
+    simpa [realAxisFaceSideEdge, h1_ne0, hfs1.2] using hx
+
+  have h12y : f1.1.2 + 1 = f2.1.2 := by
+    have hy := congrArg (fun p : Point => p.2) h12
+    simpa [realAxisFaceSideEdge, h1_ne0, hfs1.2] using hy
+
+  have hnot0 :=
+    realAxisFace_base_not_odd_odd m f0 hf0 hm
+  have hnot1 :=
+    realAxisFace_base_not_odd_odd m f1 hf1 hm
+  have hnot2 :=
+    realAxisFace_base_not_odd_odd m f2 hf2 hm
+
+  have hx_even : f1.1.1 % 2 = 0 := by
+    by_contra hx_ne
+    have hx_odd : f1.1.1 % 2 = 1 := by omega
+    by_cases hy_odd : f1.1.2 % 2 = 1
+    · exact hnot1 ⟨hx_odd, hy_odd⟩
+    · have hf2x : f2.1.1 % 2 = 1 := by
+        rw [← h12x]
+        exact hx_odd
+      have hf2y : f2.1.2 % 2 = 1 := by
+        rw [← h12y]
+        omega
+      exact hnot2 ⟨hf2x, hf2y⟩
+
+  have hy_even : f1.1.2 % 2 = 0 := by
+    by_contra hy_ne
+    have hy_odd : f1.1.2 % 2 = 1 := by omega
+    have hf0x : f0.1.1 % 2 = 1 := by
+      rw [h01x]
+      omega
+    have hf0y : f0.1.2 % 2 = 1 := by
+      rw [h01y]
+      exact hy_odd
+    exact hnot0 ⟨hf0x, hf0y⟩
+
+  have hlevel : m - 1 + 1 = m := by omega
+  have hf1' : f1 ∈ facesExact ((m - 1) + 1) := by
+    rw [hlevel]
+    exact hf1
+
+  obtain ⟨p, hp, i, hchild⟩ :=
+    realAxisFace_is_child (m - 1) f1 hf1'
+
+  have hi : i = (0 : Fin 3) := by
+    fin_cases i
+    · rfl
+    · have hx := congrArg (fun g : Face => g.1.1) hchild
+      simp [realAxisFaceChild] at hx
+      omega
+    · have hy := congrArg (fun g : Face => g.1.2) hchild
+      simp [realAxisFaceChild] at hy
+      omega
+
+  subst i
+
+  have hpx : 2 * p.1.1 = f1.1.1 := by
+    have hx := congrArg (fun g : Face => g.1.1) hchild
+    simpa [realAxisFaceChild] using hx
+
+  have hpy : 2 * p.1.2 = f1.1.2 := by
+    have hy := congrArg (fun g : Face => g.1.2) hchild
+    simpa [realAxisFaceChild] using hy
+
+  have hbase0 :
+      (realAxisFaceChild p 1).1 = f0.1 := by
+    apply Prod.ext
+    · calc
+        (realAxisFaceChild p 1).1.1 =
+            2 * p.1.1 + 1 := by
+              simp [realAxisFaceChild]
+        _ = f1.1.1 + 1 := by rw [hpx]
+        _ = f0.1.1 := h01x.symm
+    · calc
+        (realAxisFaceChild p 1).1.2 =
+            2 * p.1.2 := by
+              simp [realAxisFaceChild]
+        _ = f1.1.2 := hpy
+        _ = f0.1.2 := h01y.symm
+
+  have hbase2 :
+      (realAxisFaceChild p 2).1 = f2.1 := by
+    apply Prod.ext
+    · calc
+        (realAxisFaceChild p 2).1.1 =
+            2 * p.1.1 := by
+              simp [realAxisFaceChild]
+        _ = f1.1.1 := hpx
+        _ = f2.1.1 := h12x
+    · calc
+        (realAxisFaceChild p 2).1.2 =
+            2 * p.1.2 + 1 := by
+              simp [realAxisFaceChild]
+        _ = f1.1.2 + 1 := by rw [hpy]
+        _ = f2.1.2 := h12y
+
+  have hfChild1 :
+      realAxisFaceChild p 1 ∈ facesExact m := by
+    rw [← hlevel]
+    exact realAxisFaceChild_mem (m - 1) p hp 1
+
+  have hfChild2 :
+      realAxisFaceChild p 2 ∈ facesExact m := by
+    rw [← hlevel]
+    exact realAxisFaceChild_mem (m - 1) p hp 2
+
+  have heq0 :
+      realAxisFaceChild p 1 = f0 :=
+    realAxisFace_eq_of_base m hfChild1 hf0 hbase0
+
+  have heq2 :
+      realAxisFaceChild p 2 = f2 :=
+    realAxisFace_eq_of_base m hfChild2 hf2 hbase2
+
+  exact ⟨p, hp, heq0.symm, hchild.symm, heq2.symm⟩
+
 /-- The three sides facing the central downward triangular hole
 form a directed cycle for every parent face and every level. -/
 theorem realAxisDownFaceSideBlocks_cycle_trace
