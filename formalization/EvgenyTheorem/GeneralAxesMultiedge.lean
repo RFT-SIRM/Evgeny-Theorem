@@ -4736,6 +4736,56 @@ theorem realAxisFaceSideBlocks_cycle_six_orderings_sum
   ring
 
 
+/-- Sum of all six orderings of three face-side block occurrences. -/
+noncomputable def realAxisFaceSideBlocks_sixOrderedTraceSum
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f0 f1 f2 : Face)
+    (s0 s1 s2 : Fin 3) : ℂ :=
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) +
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) +
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1) +
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) +
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) +
+  Matrix.trace
+      (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+       realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1)
+
+/-- The six ordered terms on every upward elementary face contribute
+minus six times that face's oriented SU(2) triple trace. -/
+theorem realAxisFaceSideBlocks_upward_cycle_six_sum
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) :
+    realAxisFaceSideBlocks_sixOrderedTraceSum
+      m angleOfSide axisOfFaceSide f f f 0 1 2 =
+    -6 * Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide f 0 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide f 2) := by
+  simpa [realAxisFaceSideBlocks_sixOrderedTraceSum] using
+    realAxisFaceSideBlocks_cycle_six_orderings_sum
+      m angleOfSide axisOfFaceSide f f f hf hf hf
+      0 1 2 (by rfl) (by rfl) (by rfl)
+
 /-- The three oriented side blocks of one elementary face compose
 around its directed cycle. -/
 theorem realAxisFaceSideBlocks_cycle_trace
@@ -5005,6 +5055,57 @@ theorem realAxisFaceChild_mem
         rw [hs]
         exact realAxisFacesExact_copyC (m + 1) hc
 
+
+/-- The six ordered terms around each downward hole contribute minus
+six times the oriented SU(2) trace of its three child-face sides. -/
+theorem realAxisFaceSideBlocks_downward_cycle_six_sum
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f : Face) (hf : f ∈ facesExact m) :
+    realAxisFaceSideBlocks_sixOrderedTraceSum
+      (m + 1) angleOfSide axisOfFaceSide
+      (realAxisFaceChild f 1)
+      (realAxisFaceChild f 0)
+      (realAxisFaceChild f 2) 2 1 0 =
+    -6 * Matrix.trace
+      (realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 1) 2 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 0) 1 *
+       realAxisFaceSideRotation angleOfSide axisOfFaceSide
+          (realAxisFaceChild f 2) 0) := by
+  let fA : Face := realAxisFaceChild f 0
+  let fB : Face := realAxisFaceChild f 1
+  let fC : Face := realAxisFaceChild f 2
+  have hfA : fA ∈ facesExact (m + 1) := by
+    simpa [fA] using realAxisFaceChild_mem m f hf 0
+  have hfB : fB ∈ facesExact (m + 1) := by
+    simpa [fB] using realAxisFaceChild_mem m f hf 1
+  have hfC : fC ∈ facesExact (m + 1) := by
+    simpa [fC] using realAxisFaceChild_mem m f hf 2
+  have h2_ne0 : (2 : Fin 3) ≠ (0 : Fin 3) := by decide
+  have h2_ne1 : (2 : Fin 3) ≠ (1 : Fin 3) := by decide
+  have h1_ne0 : (1 : Fin 3) ≠ (0 : Fin 3) := by decide
+  have h01 :
+      (realAxisFaceSideEdge fB 2).2 =
+        (realAxisFaceSideEdge fA 1).1 := by
+    simp [realAxisFaceSideEdge, fA, fB, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  have h12 :
+      (realAxisFaceSideEdge fA 1).2 =
+        (realAxisFaceSideEdge fC 0).1 := by
+    simp [realAxisFaceSideEdge, fA, fC, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  have h20 :
+      (realAxisFaceSideEdge fC 0).2 =
+        (realAxisFaceSideEdge fB 2).1 := by
+    simp [realAxisFaceSideEdge, fB, fC, realAxisFaceChild,
+      h2_ne0, h2_ne1, h1_ne0]
+  simpa [realAxisFaceSideBlocks_sixOrderedTraceSum, fA, fB, fC] using
+    realAxisFaceSideBlocks_cycle_six_orderings_sum
+      (m + 1) angleOfSide axisOfFaceSide
+      fB fA fC hfB hfA hfC 2 1 0 h01 h12 h20
 
 /-- Every face at level m+1 is one of the three children of a face
 at level m. This is the inverse decomposition to realAxisFaceChild_mem. -/
