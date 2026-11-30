@@ -4539,6 +4539,100 @@ theorem realAxisCentralDownCycle_trace
       hfB hfA hfC 2 1 0 h01 h12 h20
 
 
+
+/-- Coordinate classification of every directed three-face-side cycle.
+The three cyclic side orders describe one upward face; the other three
+orders describe the three bases surrounding a downward triangular hole. -/
+theorem realAxisFaceSideBlocks_cycle_base_shape
+    (m : ℕ) (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 :
+      (realAxisFaceSideEdge f0 s0).2 =
+        (realAxisFaceSideEdge f1 s1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 s1).2 =
+        (realAxisFaceSideEdge f2 s2).1)
+    (h20 :
+      (realAxisFaceSideEdge f2 s2).2 =
+        (realAxisFaceSideEdge f0 s0).1) :
+    (
+      s0 = 0 ∧ s1 = 1 ∧ s2 = 2 ∧
+      f0.1.1 = f1.1.1 ∧ f0.1.2 = f1.1.2 ∧
+      f1.1.1 = f2.1.1 ∧ f1.1.2 = f2.1.2
+    ) ∨
+    (
+      s0 = 1 ∧ s1 = 2 ∧ s2 = 0 ∧
+      f0.1.1 = f1.1.1 ∧ f0.1.2 = f1.1.2 ∧
+      f1.1.1 = f2.1.1 ∧ f1.1.2 = f2.1.2
+    ) ∨
+    (
+      s0 = 2 ∧ s1 = 0 ∧ s2 = 1 ∧
+      f0.1.1 = f1.1.1 ∧ f0.1.2 = f1.1.2 ∧
+      f1.1.1 = f2.1.1 ∧ f1.1.2 = f2.1.2
+    ) ∨
+    (
+      s0 = 0 ∧ s1 = 2 ∧ s2 = 1 ∧
+      f1.1.1 = f0.1.1 + 1 ∧
+      f1.1.2 + 1 = f0.1.2 ∧
+      f2.1.1 = f0.1.1 ∧
+      f2.1.2 + 1 = f0.1.2
+    ) ∨
+    (
+      s0 = 2 ∧ s1 = 1 ∧ s2 = 0 ∧
+      f1.1.1 + 1 = f0.1.1 ∧
+      f1.1.2 = f0.1.2 ∧
+      f2.1.1 = f1.1.1 ∧
+      f2.1.2 = f0.1.2 + 1
+    ) ∨
+    (
+      s0 = 1 ∧ s1 = 0 ∧ s2 = 2 ∧
+      f1.1.1 = f0.1.1 ∧
+      f1.1.2 = f0.1.2 + 1 ∧
+      f2.1.1 = f0.1.1 + 1 ∧
+      f2.1.2 = f0.1.2
+    ) := by
+  have hfs0 := realAxisFace_vertices_shape m f0 hf0
+  have hfs1 := realAxisFace_vertices_shape m f1 hf1
+  have hfs2 := realAxisFace_vertices_shape m f2 hf2
+
+  have h01x :
+      (realAxisFaceSideEdge f0 s0).2.1 =
+        (realAxisFaceSideEdge f1 s1).1.1 :=
+    congrArg (fun p : Point => p.1) h01
+  have h01y :
+      (realAxisFaceSideEdge f0 s0).2.2 =
+        (realAxisFaceSideEdge f1 s1).1.2 :=
+    congrArg (fun p : Point => p.2) h01
+
+  have h12x :
+      (realAxisFaceSideEdge f1 s1).2.1 =
+        (realAxisFaceSideEdge f2 s2).1.1 :=
+    congrArg (fun p : Point => p.1) h12
+  have h12y :
+      (realAxisFaceSideEdge f1 s1).2.2 =
+        (realAxisFaceSideEdge f2 s2).1.2 :=
+    congrArg (fun p : Point => p.2) h12
+
+  have h20x :
+      (realAxisFaceSideEdge f2 s2).2.1 =
+        (realAxisFaceSideEdge f0 s0).1.1 :=
+    congrArg (fun p : Point => p.1) h20
+  have h20y :
+      (realAxisFaceSideEdge f2 s2).2.2 =
+        (realAxisFaceSideEdge f0 s0).1.2 :=
+    congrArg (fun p : Point => p.2) h20
+
+  fin_cases s0 <;> fin_cases s1 <;> fin_cases s2
+  all_goals
+    simp [realAxisFaceSideEdge,
+      hfs0.1, hfs0.2,
+      hfs1.1, hfs1.2,
+      hfs2.1, hfs2.2]
+      at h01x h01y h12x h12y h20x h20y ⊢ <;> omega
+
 /-- The three upward unit faces surrounding the downward face
 inside a parent face. -/
 def realAxisFaceChild (f : Face) (i : Fin 3) : Face :=
