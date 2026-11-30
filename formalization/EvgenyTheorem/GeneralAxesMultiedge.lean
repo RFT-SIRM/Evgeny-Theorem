@@ -4815,6 +4815,26 @@ theorem realAxisFace_base_not_odd_odd
   fin_cases i <;> simp [realAxisFaceChild] <;> omega
 
 
+
+/-- For a fixed child index, the child-face map is injective
+on exact parent faces. -/
+theorem realAxisFaceChild_injective
+    (m : ℕ) {p q : Face}
+    (hp : p ∈ facesExact m) (hq : q ∈ facesExact m)
+    (i : Fin 3)
+    (h : realAxisFaceChild p i = realAxisFaceChild q i) :
+    p = q := by
+  apply realAxisFace_eq_of_base m hp hq
+  have hx : p.1.1 = q.1.1 := by
+    have hx' := congrArg (fun f : Face => f.1.1) h
+    fin_cases i <;>
+      simp [realAxisFaceChild] at hx' ⊢ <;> omega
+  have hy : p.1.2 = q.1.2 := by
+    have hy' := congrArg (fun f : Face => f.1.2) h
+    fin_cases i <;>
+      simp [realAxisFaceChild] at hy' ⊢ <;> omega
+  exact Prod.ext hx hy
+
 /-- A directed chain of side occurrences 2,1,0 at positive level
 is formed by the right, lower-left, and upper-left children of one
 common parent face. -/
@@ -4972,6 +4992,33 @@ theorem realAxisFaceSideBlocks_down_chain_parent
   exact ⟨p, hp, heq0.symm, hchild.symm, heq2.symm⟩
 
 
+
+/-- The common parent of a directed downward side cycle is unique. -/
+theorem realAxisFaceSideBlocks_down_chain_parent_unique
+    (m : ℕ) (hm : 0 < m)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (h01 :
+      (realAxisFaceSideEdge f0 2).2 =
+        (realAxisFaceSideEdge f1 1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 1).2 =
+        (realAxisFaceSideEdge f2 0).1) :
+    ∃! p : Face,
+      p ∈ facesExact (m - 1) ∧
+      f0 = realAxisFaceChild p 1 ∧
+      f1 = realAxisFaceChild p 0 ∧
+      f2 = realAxisFaceChild p 2 := by
+  obtain ⟨p, hp, h0, h1, h2⟩ :=
+    realAxisFaceSideBlocks_down_chain_parent
+      m hm f0 f1 f2 hf0 hf1 hf2 h01 h12
+  refine ⟨p, ⟨hp, h0, h1, h2⟩, ?_⟩
+  intro q hq
+  exact (realAxisFaceChild_injective (m - 1) hp hq.1 0
+    (h1.symm.trans hq.2.2.1)).symm
+
 /-- Every directed three-side cycle at positive level is either the
 oriented boundary of one upward face or the boundary of the downward
 hole associated with one parent face. The six side orders are listed
@@ -5013,7 +5060,6 @@ theorem realAxisFaceSideBlocks_cycle_parent_classification
   have hshape :=
     realAxisFaceSideBlocks_cycle_base_shape
       m f0 f1 f2 hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
-
   rcases hshape with h012 | h120 | h201 | h021 | h210 | h102
   · rcases h012 with
       ⟨hs0, hs1, hs2, hx01, hy01, hx12, hy12⟩
