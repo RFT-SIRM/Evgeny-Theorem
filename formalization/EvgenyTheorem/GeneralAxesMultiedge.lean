@@ -4713,6 +4713,90 @@ theorem realAxisFaceChild_mem
         rw [hs]
         exact realAxisFacesExact_copyC (m + 1) hc
 
+
+/-- Every face at level m+1 is one of the three children of a face
+at level m. This is the inverse decomposition to realAxisFaceChild_mem. -/
+theorem realAxisFace_is_child
+    (m : ℕ) (f : Face) (hf : f ∈ facesExact (m + 1)) :
+    ∃ p ∈ facesExact m, ∃ i : Fin 3,
+      realAxisFaceChild p i = f := by
+  induction m generalizing f with
+  | zero =>
+      simp only [facesExact, List.mem_append, List.mem_map] at hf
+      rcases hf with
+        (⟨g, hg, hgf⟩ | ⟨g, hg, hgf⟩) |
+        ⟨g, hg, hgf⟩
+      · have hg' :
+            g = (((0, 0), (1, 0), (0, 1)) : Face) := by
+          simpa [facesExact] using hg
+        subst g
+        refine ⟨((0, 0), (1, 0), (0, 1)),
+          by simp [facesExact], (0 : Fin 3), ?_⟩
+        simpa [realAxisFaceChild, shiftFace, shiftPoint] using hgf
+      · have hg' :
+            g = (((0, 0), (1, 0), (0, 1)) : Face) := by
+          simpa [facesExact] using hg
+        subst g
+        refine ⟨((0, 0), (1, 0), (0, 1)),
+          by simp [facesExact], (1 : Fin 3), ?_⟩
+        simpa [realAxisFaceChild, shiftFace, shiftPoint] using hgf
+      · have hg' :
+            g = (((0, 0), (1, 0), (0, 1)) : Face) := by
+          simpa [facesExact] using hg
+        subst g
+        refine ⟨((0, 0), (1, 0), (0, 1)),
+          by simp [facesExact], (2 : Fin 3), ?_⟩
+        simpa [realAxisFaceChild, shiftFace, shiftPoint] using hgf
+  | succ m ih =>
+      change f ∈
+        (facesExact (m + 1)).map (shiftFace (2^(m+1)) 0 0) ++
+        (facesExact (m + 1)).map (shiftFace (2^(m+1)) 1 0) ++
+        (facesExact (m + 1)).map (shiftFace (2^(m+1)) 0 1) at hf
+      simp only [List.mem_append, List.mem_map] at hf
+      rcases hf with
+        (⟨g, hg, hgf⟩ | ⟨g, hg, hgf⟩) | ⟨g, hg, hgf⟩
+      · obtain ⟨p, hp, i, hpi⟩ := ih g hg
+        refine ⟨p, ?_, i, ?_⟩
+        · simp only [facesExact, List.mem_append, List.mem_map]
+          exact Or.inl (Or.inl ⟨p, hp, by rw [shiftFace_zero']⟩)
+        · calc
+            realAxisFaceChild p i = g := hpi
+            _ = shiftFace (2^(m+1)) 0 0 g := by
+              simp [shiftFace, shiftPoint]
+            _ = f := hgf
+      · obtain ⟨p, hp, i, hpi⟩ := ih g hg
+        refine ⟨shiftFace (2^m) 1 0 p, ?_, i, ?_⟩
+        · simp only [facesExact, List.mem_append, List.mem_map]
+          exact Or.inl (Or.inr ⟨p, hp, rfl⟩)
+        · have hs : 2 * 2^m = 2^(m+1) := by
+            rw [pow_succ]
+            ring
+          calc
+            realAxisFaceChild (shiftFace (2^m) 1 0 p) i =
+                shiftFace (2 * 2^m) 1 0 (realAxisFaceChild p i) :=
+              realAxisFaceChild_shift (2^m) 1 0 p i
+            _ = shiftFace (2^(m+1)) 1 0 (realAxisFaceChild p i) := by
+              rw [hs]
+            _ = shiftFace (2^(m+1)) 1 0 g := by
+              rw [hpi]
+            _ = f := hgf
+      · obtain ⟨p, hp, i, hpi⟩ := ih g hg
+        refine ⟨shiftFace (2^m) 0 1 p, ?_, i, ?_⟩
+        · simp only [facesExact, List.mem_append, List.mem_map]
+          exact Or.inr ⟨p, hp, rfl⟩
+        · have hs : 2 * 2^m = 2^(m+1) := by
+            rw [pow_succ]
+            ring
+          calc
+            realAxisFaceChild (shiftFace (2^m) 0 1 p) i =
+                shiftFace (2 * 2^m) 0 1 (realAxisFaceChild p i) :=
+              realAxisFaceChild_shift (2^m) 0 1 p i
+            _ = shiftFace (2^(m+1)) 0 1 (realAxisFaceChild p i) := by
+              rw [hs]
+            _ = shiftFace (2^(m+1)) 0 1 g := by
+              rw [hpi]
+            _ = f := hgf
+
 /-- The three sides facing the central downward triangular hole
 form a directed cycle for every parent face and every level. -/
 theorem realAxisDownFaceSideBlocks_cycle_trace
