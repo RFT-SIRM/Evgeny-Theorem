@@ -4446,7 +4446,6 @@ theorem realAxisFaceSideBlocks_directed_cycle_trace
 
 
 set_option maxHeartbeats 1000000 in
-set_option maxHeartbeats 1000000 in
 /-- Reversing a closed three-edge walk leaves its spin trace unchanged.
 The edge blocks are self-adjoint and the SU(2) rotation product has real trace. -/
 theorem realAxisFaceSideBlocks_reverse_cycle_trace
@@ -4555,6 +4554,130 @@ theorem realAxisFaceSideBlocks_reverse_cycle_trace
       congrArg star hforward
     _ = -Matrix.trace (U0 * U1 * U2) := by
       simp [hreal]
+
+
+/-- Cyclically rotating three factors preserves their matrix trace. -/
+private theorem realAxis_trace_mul_three_cyclic
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (A B C : Matrix n n ℂ) :
+    Matrix.trace (A * B * C) =
+      Matrix.trace (B * C * A) := by
+  calc
+    Matrix.trace (A * B * C) =
+        Matrix.trace (A * (B * C)) := by
+      rw [Matrix.mul_assoc]
+    _ = Matrix.trace ((B * C) * A) :=
+      Matrix.trace_mul_comm _ _
+
+/-- All six orderings around a directed face-side triangle contribute
+the same trace. Three are cyclic shifts; the other three reverse it. -/
+theorem realAxisFaceSideBlocks_cycle_six_orderings_trace
+    (m : ℕ)
+    (angleOfSide : Fin 3 → ℝ)
+    (axisOfFaceSide : Face → Fin 3 → RealAxis3)
+    (f0 f1 f2 : Face)
+    (hf0 : f0 ∈ facesExact m)
+    (hf1 : f1 ∈ facesExact m)
+    (hf2 : f2 ∈ facesExact m)
+    (s0 s1 s2 : Fin 3)
+    (h01 :
+      (realAxisFaceSideEdge f0 s0).2 =
+        (realAxisFaceSideEdge f1 s1).1)
+    (h12 :
+      (realAxisFaceSideEdge f1 s1).2 =
+        (realAxisFaceSideEdge f2 s2).1)
+    (h20 :
+      (realAxisFaceSideEdge f2 s2).2 =
+        (realAxisFaceSideEdge f0 s0).1) :
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) ∧
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) ∧
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) ∧
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) ∧
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) ∧
+    Matrix.trace
+        (realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2 *
+         realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1) =
+      - Matrix.trace
+        (realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1 *
+         realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2) := by
+  let B0 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f0 s0
+  let B1 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f1 s1
+  let B2 := realAxisFaceSideBlock m angleOfSide axisOfFaceSide f2 s2
+  let U0 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f0 s0
+  let U1 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f1 s1
+  let U2 := realAxisFaceSideRotation angleOfSide axisOfFaceSide f2 s2
+  have hforward :
+      Matrix.trace (B0 * B1 * B2) =
+        - Matrix.trace (U0 * U1 * U2) := by
+    simpa [B0, B1, B2, U0, U1, U2] using
+      realAxisFaceSideBlocks_directed_cycle_trace
+        m angleOfSide axisOfFaceSide f0 f1 f2
+        hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
+  have hreverse :
+      Matrix.trace (B2 * B1 * B0) =
+        - Matrix.trace (U0 * U1 * U2) := by
+    simpa [B0, B1, B2, U0, U1, U2] using
+      realAxisFaceSideBlocks_reverse_cycle_trace
+        m angleOfSide axisOfFaceSide f0 f1 f2
+        hf0 hf1 hf2 s0 s1 s2 h01 h12 h20
+  refine ⟨hforward, ?_, ?_, hreverse, ?_, ?_⟩
+  · calc
+      Matrix.trace (B1 * B2 * B0) =
+          Matrix.trace (B0 * B1 * B2) :=
+        (realAxis_trace_mul_three_cyclic B0 B1 B2).symm
+      _ = - Matrix.trace (U0 * U1 * U2) := hforward
+  · calc
+      Matrix.trace (B2 * B0 * B1) =
+          Matrix.trace (B0 * B1 * B2) :=
+        realAxis_trace_mul_three_cyclic B2 B0 B1
+      _ = - Matrix.trace (U0 * U1 * U2) := hforward
+  · calc
+      Matrix.trace (B1 * B0 * B2) =
+          Matrix.trace (B2 * B1 * B0) :=
+        (realAxis_trace_mul_three_cyclic B2 B1 B0).symm
+      _ = - Matrix.trace (U0 * U1 * U2) := hreverse
+  · calc
+      Matrix.trace (B0 * B2 * B1) =
+          Matrix.trace (B2 * B1 * B0) :=
+        realAxis_trace_mul_three_cyclic B0 B2 B1
+      _ = - Matrix.trace (U0 * U1 * U2) := hreverse
 
 
 /-- The three oriented side blocks of one elementary face compose
