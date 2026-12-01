@@ -100,3 +100,33 @@ $\frac{d(d+1)}{2}(d+1)^m$ and multiplies by $d+1$ as well; and the vertex count 
 from the incidence relation (the $d+1$ corners lie in one cell, every other vertex in
 exactly two), giving $2|V|=(d+1)^{m+1}+d+1$. The theorems use only `propext` and
 `Quot.sound`.
+
+## Cycle expansion for model one
+
+For $H=D-A$ the terms $\operatorname{Tr}(D^3A)$ vanish and $\operatorname{Tr}(D^2A^2)$,
+$\operatorname{Tr}(DADA)$ do not depend on the rotations, so
+$$\Delta_4=-8\sum_{\text{triangles}}(d_a+d_b+d_c)\,\delta\operatorname{Re}\operatorname{Tr}W
++8\sum_{\text{4-cycles}}\delta\operatorname{Re}\operatorname{Tr}W,$$
+where $W$ is the holonomy of the cycle and $\delta$ is the value for $H$ minus the value
+for the control. `computational/sg_simplex_h4_cycle_expansion.py` checks, by exact
+enumeration, that
+
+* every triangle carries at most one rotated edge, so triangles contribute nothing;
+* every 4-cycle carries 0, 1 or exactly 2 rotated edges, and with two they lie in
+  different cells and are traversed in opposite directions;
+* for two rotated edges with unit axes $n_i,n_j$ the holonomy trace is
+  $2(\cos^2\varphi+\sin^2\varphi\,n_i\cdot n_j)$ against $2$ for the control, so
+  $\delta\operatorname{Re}\operatorname{Tr}W=-2s^2(1-n_i\cdot n_j)$, which is $-2s^2$
+  for different axes and $0$ for equal axes;
+* the 4-cycles with two rotated edges correspond one to one to the pairs of cells in a
+  level-one block except the pair of its first two cells.
+
+Each such pair with different axes therefore contributes $-16s^2$, and the excluded pair
+$(0,1)$ always has different axes, which is the origin of the $-1$ in
+$N_{\mathrm{diff}}(d)-1$. Every level-one block has the same number of pairs with
+different axes, and there are $(d+1)^{m-1}$ blocks, which gives
+$\Delta_4=-16\,(N_{\mathrm{diff}}-1)(d+1)^{m-1}s^2$.
+
+Checked for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2$ and $d=5,6$ at
+$m=1$; the sum over cycles agrees with the closed form to machine precision at several
+angles. Tests: `tests/test_sg_simplex_h4_cycle_expansion.py`.
