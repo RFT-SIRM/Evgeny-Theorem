@@ -1,0 +1,70 @@
+# H⁴ defect of the SU(2) operator on Sierpiński simplex graphs
+
+This note records the fourth-moment defect for an SU(2) connection on the Sierpiński
+simplex graph $SG_d(m)$ built by `src/graph/sg_simplex_graph.py`
+($d=2$ is the triangle graph, $d=3$ the Sierpiński tetrahedron graph).
+
+## Operator
+
+Cells $k=0,1,\dots$ are taken in the order returned by `sg_simplex_graph_with_cells`.
+Cell $k$ carries rotations about the axis $X,Y,Z$ according to $k \bmod 3$. On the
+directed edge $v_i\to v_j$ ($i<j$) of a cell the rotation is
+$U=\cos(\theta/2)\,I-i\sin(\theta/2)\,\sigma_{\text{axis}}$; the reverse direction carries
+$U^\dagger$. The operator is $H=D-A$ with $D$ the vertex degree and $A[x,y]=U(x\to y)$.
+The control $H_{\mathrm{C}}$ uses the $Z$ axis on every cell, and
+$$\Delta_4=\operatorname{Tr}(H^4)-\operatorname{Tr}(H_{\mathrm{C}}^4).$$
+
+Two models, kept separate:
+
+* **one** – only the edge $(v_0,v_1)$ of each cell carries a rotation (geometric
+  orientation, as in `docs/ORIENTATION_NOTE.md`);
+* **all** – every edge $(v_i,v_j)$, $i<j$, of each cell carries the same angle $\theta$.
+
+## Results
+
+With $\varphi=\theta/2$ and $s=\sin\varphi$.
+
+**Model one.** For every dimension $d$ and level $m\ge 1$:
+$$\Delta_4=-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\,s^2,$$
+where $N_{\mathrm{diff}}(d)=\binom{d+1}{2}-\sum_{a=0}^{2}\binom{n_a}{2}$ and
+$n_a=\#\{k\le d:\ k\bmod 3=a\}$ is the number of pairs of level-one copies whose axes
+differ. The constant $c_d=16(N_{\mathrm{diff}}-1)$ takes the values
+
+| $d$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| $c_d$ | 0 | 32 | 64 | 112 | 176 | 240 | 320 | 416 | 512 |
+
+* $d=2$: $\Delta_4=-32\cdot 3^{m-1}s^2$, the geometric-orientation closed form of
+  `docs/MULTIEDGE_COMPARISON.md`.
+* $d=3$ (tetrahedron): $\Delta_4=-16\cdot 4^{m}\,s^2=-64\cdot 4^{m-1}s^2$.
+
+**Model all.** $\Delta_4=(d+1)^{m-1}\bigl(a_0+\sum_{k=1}^{4}a_k\cos k\varphi+b_k\sin k\varphi\bigr)$
+with integer coefficients
+
+| $d$ | $a_0,\dots,a_4$ | $b_0,\dots,b_4$ |
+|---|---|---|
+| 2 | $-28,\ 48,\ 24,\ -48,\ 4$ | $0,\ 144,\ -8,\ -48,\ 4$ |
+| 3 | $-184,\ 432,\ 120,\ -432,\ 64$ | $0,\ 432,\ -24,\ -144,\ 12$ |
+| 4 | $-652,\ 1152,\ 496,\ -1152,\ 156$ | $0,\ 576,\ 0,\ -192,\ 0$ |
+
+## Verification
+
+`computational/sg_simplex_h4_exact_certificate.py` evaluates $\operatorname{Tr}(H^4)$
+exactly in integer arithmetic at nine rational nodes. For fixed $(d,m)$ the defect is a
+trigonometric polynomial of degree at most 4 in $\varphi$, so agreement at nine distinct
+nodes is an identity for all real angles at that $(d,m)$.
+
+Levels checked exactly:
+
+* model one: $d=1$ at $m=3$; $d=2$ at $m=1,\dots,4$; $d=3$ at $m=1,\dots,5$; $d=4$ at
+  $m=1,2,3$; $d=5,6$ at $m=1,2$; $d=7,8,9$ at $m=1$;
+* model all: $d=2$ at $m=1,\dots,5$; $d=3$ at $m=1,\dots,4$; $d=4$ at $m=1,2,3$.
+
+Tests: `tests/test_sg_simplex_h4_exact_certificate.py`.
+
+Reproduce:
+
+```
+PYTHONPATH=src:. python3 computational/sg_simplex_h4_exact_certificate.py
+PYTHONPATH=src:. python3 -m pytest tests/test_sg_simplex_h4_exact_certificate.py -q
+```
