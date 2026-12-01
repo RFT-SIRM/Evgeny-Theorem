@@ -117,7 +117,7 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Two pieces are in Lean (core library only):
+  Facts 1–3 as theorems about it. Three pieces are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\operatorname{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
   `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
   (Section 5: the number of pairs of cells with different axes does not depend on the
   position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
