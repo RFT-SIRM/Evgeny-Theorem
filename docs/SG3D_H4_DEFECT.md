@@ -144,3 +144,5 @@ $-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}s^2$; equal axes give $0$.
 axes that are not orthogonal, for example $(3/5,4/5,0)$ and $(2/3,1/3,2/3)$, at nine
 rational angle nodes, for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2$ and
 $d=5$ at $m=1$. Tests: `tests/test_sg_simplex_h4_general_axes.py`.
+
+A written proof of the model-one formula for all $d$ and $m$, with the structural facts it uses, is in `docs/SG_SIMPLEX_H4_PROOF.md`; the facts are checked on the built graphs by `tests/test_sg_simplex_block_structure.py`.
