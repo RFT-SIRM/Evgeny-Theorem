@@ -68,3 +68,35 @@ Reproduce:
 PYTHONPATH=src:. python3 computational/sg_simplex_h4_exact_certificate.py
 PYTHONPATH=src:. python3 -m pytest tests/test_sg_simplex_h4_exact_certificate.py -q
 ```
+
+## Short cycles on $SG_d(m)$
+
+With $n=d+1$, `computational/sg_simplex_cycle_inventory.py` enumerates the simple
+cycles of length 3 and 4 and splits them into those lying inside one cell and those
+crossing cells. Exact enumeration agrees with
+
+| cycles | count |
+|---|---|
+| triangles inside a cell | $n^{m}\binom{n}{3}$ |
+| 4-cycles inside a cell | $n^{m}\cdot 3\binom{n}{4}$ |
+| triangles crossing cells | $n^{m-1}\binom{n}{3}$ |
+| 4-cycles crossing cells | $n^{m-1}\cdot\dfrac{n(n-1)(n-2)(5n-11)}{8}$ |
+
+In every computed case the crossing cycles of length at most 4 are exactly those lying in
+the level-one blocks (n cells glued at their corners), and there are $n^{m-1}$ such blocks. For the tetrahedron graph
+($n=4$) a level-one block has 16 triangles and 12 four-cycles inside the four cells
+and 4 triangles and 27 four-cycles crossing them (the 6 gluing points form an
+octahedron). Checked for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2$,
+and $d=5,6,7$ at $m=1$ (the crossing 4-cycle count per block for $n=3,\dots,8$).
+
+Tests: `tests/test_sg_simplex_cycle_inventory.py`.
+
+## Lean: counts with the dimension as a parameter
+
+`formalization/EvgenyTheorem/SimplexCounts.lean` depends only on the Lean core library
+and proves, for every dimension $d$ and level $m$: the number of cells is
+$(d+1)^m$ and multiplies by $d+1$ from level $m$ to $m+1$; the number of edges is
+$\frac{d(d+1)}{2}(d+1)^m$ and multiplies by $d+1$ as well; and the vertex count follows
+from the incidence relation (the $d+1$ corners lie in one cell, every other vertex in
+exactly two), giving $2|V|=(d+1)^{m+1}+d+1$. The theorems use only `propext` and
+`Quot.sound`.

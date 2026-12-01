@@ -12,6 +12,7 @@ import EvgenyTheorem.Operator
 import EvgenyTheorem.GeneralAxes
 import EvgenyTheorem.GeneralAxesOperator
 import EvgenyTheorem.GeneralAxesMultiedge
+import EvgenyTheorem.SimplexCounts
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
