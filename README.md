@@ -180,6 +180,12 @@ These two finite identities are exact symbolic certificates, checked by `tests/t
 | H¹² recurrence and affine form for $m\geq3$ | **Lean theorem** | $D_3$ and $C_{12}$ are kept as exact finite trace expressions. |
 | H¹² explicit polynomial form | **Lean recurrence + exact certificate** | $D_3=32s^2Q_3$ and $C_{12}=-64s^2Q_{12}$ are exact symbolic certificates; not yet in the Lean kernel. |
 | H⁶ path-class cancellation on $SG(1)$ | **Exact finite-level result** | Single- and two-triangle classes vanish; the all-three-triangle class contributes. |
+| Arbitrary real $SU(2)$ axes | **Lean-kernel module** | `GeneralAxes.lean`: `RealAxis3`, the Hermitian Pauli matrix of a real unit vector, rotation, adjoint and unitarity identities. |
+| One-flux-edge operator for arbitrary axes | **Lean-kernel module** | `GeneralAxesOperator.lean`: restriction to the X/Y/Z operator, unitarity of every edge unitary, degree identity, zero-angle axis independence. |
+| Multiedge operator (all three directed sides of every face) | **Lean module** | `GeneralAxesMultiedge.lean`: face-side blocks, directed face-side cycle classification, ordered trace sums. |
+| Multiedge H⁴, H⁶, H⁸ defects for independent side angles $(\theta_1,\theta_2,\theta_3)$ | **Exact finite certificates** | Fourier tables in $(\theta_1/2,\theta_2/2,\theta_3/2)$ verified on full product grids: H⁴ at $m=1$–$4$, H⁶ at $m=2$–$4$, H⁸ at $m=2,3$; exact checks on sampled points also at $m=5$ (H⁶) and $m=4,5$ (H⁸). |
+| Single-flux-edge closed forms in the geometric orientation | **Exact finite checks** | H⁴ for $m\geq1$ and H⁶, H⁸ for $m\geq2$, compared with the index-orientation theorems in `docs/MULTIEDGE_COMPARISON.md`. |
+| Sierpiński simplex graphs $SG_d(m)$, any dimension $d$ | **Python module with exact tests** | `sg_simplex_graph.py`: $d=2$ reproduces `sg_graph.py` index for index at $m=1$–$6$; vertex, edge and cell counts checked for $d=1$–$4$. |
 
 A finite exact certificate, a numerical regression, and a Lean-kernel theorem are not interchangeable. The documentation preserves these proof boundaries explicitly.
 
@@ -194,6 +200,10 @@ The repository brings together several complementary forms of work.
 **Exact trace calculations.** The computational directory contains exact finite certificates, trace-word counts, reduction ledgers, and supporting calculations for the higher moments.
 
 **Lean 4 proof.** The formalization contains the kernel-checked fourth-moment theorem and the higher-moment recurrence, gluing, orientation, and transport results. For H10, radius-four diagonal transport is proved for both configurations at every level m ≥ 4; consequently, the affine recurrence is an unconditional Lean theorem for m ≥ 4, and the affine closed form is an unconditional Lean theorem for m ≥ 5, for every real θ. The H6 and H8 finite base transitions remain exact certificates outside the Lean kernel. The proof boundaries and theorem names are stated next to the corresponding results.
+
+**Arbitrary axes and the multiedge model.** The $SU(2)$ rotations are extended from the X/Y/Z axes to arbitrary real unit vectors in Lean, and the original one-flux-edge operator is recovered as the X/Y/Z restriction. A separate multiedge operator carries rotations on all three directed sides of every elementary triangle with independent angles; its fourth, sixth and eighth trace defects have exact arithmetic certificates, and `docs/MULTIEDGE_COMPARISON.md` sets them beside the index-orientation theorems with the two orientation conventions kept distinct.
+
+**Dimension.** `src/graph/sg_simplex_graph.py` builds the Sierpiński simplex graph of every dimension $d$ from one recursive construction; $d=2$ is the triangle graph used throughout and $d=3$ is the Sierpiński tetrahedron graph.
 
 **Reproducibility.** Tests, data, environment notes, and verification documents record how to repeat the computational checks. The chronological research journals preserve the sequence of proof work and mathematical decisions.
 
@@ -219,7 +229,12 @@ Evgeny-Theorem/
 │   └── tests.yml
 ├── computational/
 │   ├── corner_power_report.py
+│   ├── higher_moment_multiedge_cubic.py
 │   ├── higher_moment_pi_certificate.py
+│   ├── multiedge_p4_exact_certificate.py
+│   ├── multiedge_p6_exact_certificate.py
+│   ├── multiedge_p8_exact_certificate.py
+│   ├── multiedge_single_edge_closed_forms.py
 │   ├── p6_level3_orientation_certificate.py
 │   ├── p8_base_certificate.py
 │   ├── trace_word_counts.py
@@ -236,6 +251,7 @@ Evgeny-Theorem/
 │   ├── HIGHER_MOMENTS.md
 │   ├── LEAN_PLAN_GENERAL_M.md
 │   ├── LEAN_ROADMAP.md
+│   ├── MULTIEDGE_COMPARISON.md
 │   ├── ORIENTATION_NOTE.md
 │   ├── PROOF.md
 │   ├── SPLIT_AUTOMATON.md
@@ -276,6 +292,9 @@ Evgeny-Theorem/
 │       ├── FlipCount.lean
 │       ├── FlipFaces.lean
 │       ├── FluxSplit.lean
+│       ├── GeneralAxes.lean
+│       ├── GeneralAxesMultiedge.lean
+│       ├── GeneralAxesOperator.lean
 │       ├── GlueAlg.lean
 │       ├── GlueBridge.lean
 │       ├── GlueCorner.lean
@@ -318,7 +337,8 @@ Evgeny-Theorem/
 ├── src/
 │   ├── graph/
 │   │   ├── __init__.py
-│   │   └── sg_graph.py
+│   │   ├── sg_graph.py
+│   │   └── sg_simplex_graph.py
 │   ├── moments/
 │   │   ├── __init__.py
 │   │   └── moments.py
@@ -341,8 +361,13 @@ Evgeny-Theorem/
 │   ├── test_history_automaton.py
 │   ├── test_lean_python_graph_conventions.py
 │   ├── test_levels.py
+│   ├── test_multiedge_p4_exact_certificate.py
+│   ├── test_multiedge_p6_exact_certificate.py
+│   ├── test_multiedge_p8_exact_certificate.py
+│   ├── test_multiedge_single_edge_closed_forms.py
 │   ├── test_path_class_h6.py
 │   ├── test_recursion_mechanism.py
+│   ├── test_sg_simplex_graph.py
 │   ├── test_split_automaton.py
 │   ├── test_theta.py
 │   └── test_trace_word_counts.py
@@ -358,6 +383,7 @@ Evgeny-Theorem/
 | [docs/EXACT_VERIFICATION.md](docs/EXACT_VERIFICATION.md) | Exact symbolic verification and the local mechanism. |
 | [docs/SPLIT_AUTOMATON.md](docs/SPLIT_AUTOMATON.md) | Recursive split rule and its structural explanation. |
 | [docs/HIGHER_MOMENTS.md](docs/HIGHER_MOMENTS.md) | Full H⁶, H⁸, H¹⁰, and H¹² formulas and proof boundaries. |
+| [docs/MULTIEDGE_COMPARISON.md](docs/MULTIEDGE_COMPARISON.md) | Multiedge model beside the one-flux-edge theorems, both orientation conventions, closed forms and certificates. |
 | [formalization/README.md](formalization/README.md) | Lean theorem, proof architecture, build command, and module map. |
 | [formalization/HIGHER_MOMENT_RESEARCH_LOG.md](formalization/HIGHER_MOMENT_RESEARCH_LOG.md) | Chronological higher-moment research journal. |
 | [formalization/PROOF_WORK_LOG.md](formalization/PROOF_WORK_LOG.md) | Chronological Lean proof-development journal. |
