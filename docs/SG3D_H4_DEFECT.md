@@ -130,3 +130,17 @@ $\Delta_4=-16\,(N_{\mathrm{diff}}-1)(d+1)^{m-1}s^2$.
 Checked for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2$ and $d=5,6$ at
 $m=1$; the sum over cycles agrees with the closed form to machine precision at several
 angles. Tests: `tests/test_sg_simplex_h4_cycle_expansion.py`.
+
+## Arbitrary axes
+
+The cycle expansion gives the defect for any assignment of unit axes $n_k$ to the cells,
+not only $X,Y,Z$ by $k \bmod 3$. For model one, with the control using one common axis,
+$$\Delta_4=-16\,s^2\sum_{b}\ \sum_{\substack{i<j\\ (i,j)\neq(0,1)}}\bigl(1-n_{(d+1)b+i}\cdot n_{(d+1)b+j}\bigr),$$
+where $b$ runs over the $(d+1)^{m-1}$ level-one blocks and $i,j$ over the $d+1$ cells of a
+block. For orthogonal axes $X,Y,Z$ by $k\bmod 3$ this is
+$-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}s^2$; equal axes give $0$.
+
+`computational/sg_simplex_h4_general_axes.py` checks the formula exactly for rational unit
+axes that are not orthogonal, for example $(3/5,4/5,0)$ and $(2/3,1/3,2/3)$, at nine
+rational angle nodes, for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2$ and
+$d=5$ at $m=1$. Tests: `tests/test_sg_simplex_h4_general_axes.py`.
