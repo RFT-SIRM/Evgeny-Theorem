@@ -117,4 +117,8 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it; the counts of `SimplexCounts.lean` are the first piece.
+  Facts 1–3 as theorems about it. Two pieces are in Lean (core library only):
+  `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
+  (Section 5: the number of pairs of cells with different axes does not depend on the
+  position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
+  have different axes, `first_two_axes_differ`).
