@@ -186,6 +186,9 @@ These two finite identities are exact symbolic certificates, checked by `tests/t
 | Multiedge H⁴, H⁶, H⁸ defects for independent side angles $(\theta_1,\theta_2,\theta_3)$ | **Exact finite certificates** | Fourier tables in $(\theta_1/2,\theta_2/2,\theta_3/2)$ verified on full product grids: H⁴ at $m=1,\dots,4$, H⁶ at $m=2,\dots,4$, H⁸ at $m=2,3$; exact checks on sampled points also at $m=5$ (H⁶) and $m=4,5$ (H⁸). |
 | Single-flux-edge closed forms in the geometric orientation | **Exact finite checks** | H⁴ for $m\geq1$ and H⁶, H⁸ for $m\geq2$, compared with the index-orientation theorems in `docs/MULTIEDGE_COMPARISON.md`. |
 | Sierpiński simplex graphs $SG_d(m)$, any dimension $d$ | **Python module with exact tests** | `sg_simplex_graph.py`: $d=2$ reproduces `sg_graph.py` index for index at $m=1,\dots,6$; vertex, edge and cell counts checked for $d=1,\dots,4$. |
+| $SU(2)$ operator on $SG_d(m)$: fourth moment | **Exact finite certificates; written proof** | One flux edge per cell: $\Delta_4=-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}\sin^2(\theta/2)$ for the axes $X,Y,Z$ by cell index modulo 3, and for arbitrary unit axes a sum of $1-n_i\cdot n_j$ over the pairs of cells of each level-one block (`docs/SG3D_H4_DEFECT.md`). Exact identities at nine rational angle nodes for $d=2,\dots,9$ on several levels; the proof for all $d$ and $m$ is written out in `docs/SG_SIMPLEX_H4_PROOF.md`. |
+| $SU(2)$ operator on $SG_d(m)$: sixth moment | **Exact finite certificates** | $\Delta_6=2a_0s^2+4a_1cs^2-4b_3s^3$ with integer coefficients that are affine in $(d+1)^m$ for $m\ge2$; for arbitrary axes a sum over level-one blocks whose weights depend on the block type and are polynomial in $d$ (`docs/SG3D_H6_DEFECT.md`, `docs/SG3D_H6_BLOCK_LAW.md`). Exact checks for $d=2,\dots,6$, up to $m=5$ for $d=2$ and $m=3$ for $d=3,4$. |
+| Simplex graph counts, axis pairs, holonomy trace | **Lean-kernel modules** | `SimplexCounts.lean` and `SimplexAxisPairs.lean` (core library): cell, edge and vertex counts, and the position independence of the number of cell pairs with different axes. `SimplexAxisTrace.lean`: $\operatorname{Tr}(U_nU_m^\dagger)=2\cos^2(\theta/2)+2\sin^2(\theta/2)\,n\cdot m$ for real axes. |
 
 A finite exact certificate, a numerical regression, and a Lean-kernel theorem are not interchangeable. The documentation preserves these proof boundaries explicitly.
 
@@ -203,7 +206,7 @@ The repository brings together several complementary forms of work.
 
 **Arbitrary axes and the multiedge model.** The $SU(2)$ rotations are extended from the X/Y/Z axes to arbitrary real unit vectors in Lean, and the original one-flux-edge operator is recovered as the X/Y/Z restriction. A separate multiedge operator carries rotations on all three directed sides of every elementary triangle with independent angles; its fourth, sixth and eighth trace defects have exact arithmetic certificates, and `docs/MULTIEDGE_COMPARISON.md` sets them beside the index-orientation theorems with the two orientation conventions kept distinct.
 
-**Dimension.** `src/graph/sg_simplex_graph.py` builds the Sierpiński simplex graph of every dimension $d$ from one recursive construction; $d=2$ is the triangle graph used throughout and $d=3$ is the Sierpiński tetrahedron graph.
+**Dimension.** `src/graph/sg_simplex_graph.py` builds the Sierpiński simplex graph of every dimension $d$ from one recursive construction; $d=2$ is the triangle graph used throughout and $d=3$ is the Sierpiński tetrahedron graph. On these graphs the $SU(2)$ operator with one rotated edge per cell has exact fourth- and sixth-moment defects with closed forms in $d$ and $m$, including the tetrahedron case $\Delta_4=-16\cdot4^m\sin^2(\theta/2)$.
 
 **Reproducibility.** Tests, data, environment notes, and verification documents record how to repeat the computational checks. The chronological research journals preserve the sequence of proof work and mathematical decisions.
 
@@ -237,6 +240,12 @@ Evgeny-Theorem/
 │   ├── multiedge_single_edge_closed_forms.py
 │   ├── p6_level3_orientation_certificate.py
 │   ├── p8_base_certificate.py
+│   ├── sg_simplex_cycle_inventory.py
+│   ├── sg_simplex_h4_cycle_expansion.py
+│   ├── sg_simplex_h4_exact_certificate.py
+│   ├── sg_simplex_h4_general_axes.py
+│   ├── sg_simplex_h6_block_law.py
+│   ├── sg_simplex_h6_exact_certificate.py
 │   ├── trace_word_counts.py
 │   ├── trace_word_inventory_p6_p8_p10.json
 │   └── trace_word_reduction_ledger_p6_p8_p10.json
@@ -254,6 +263,10 @@ Evgeny-Theorem/
 │   ├── MULTIEDGE_COMPARISON.md
 │   ├── ORIENTATION_NOTE.md
 │   ├── PROOF.md
+│   ├── SG3D_H4_DEFECT.md
+│   ├── SG3D_H6_BLOCK_LAW.md
+│   ├── SG3D_H6_DEFECT.md
+│   ├── SG_SIMPLEX_H4_PROOF.md
 │   ├── SPLIT_AUTOMATON.md
 │   └── index.html
 ├── formalization/
@@ -325,6 +338,9 @@ Evgeny-Theorem/
 │       ├── SanityChecks.lean
 │       ├── SanityChecksLevel4.lean
 │       ├── Setup.lean
+│       ├── SimplexAxisPairs.lean
+│       ├── SimplexAxisTrace.lean
+│       ├── SimplexCounts.lean
 │       ├── TildeBase.lean
 │       ├── TildeEntries.lean
 │       ├── TraceExpand.lean
@@ -367,7 +383,15 @@ Evgeny-Theorem/
 │   ├── test_multiedge_single_edge_closed_forms.py
 │   ├── test_path_class_h6.py
 │   ├── test_recursion_mechanism.py
+│   ├── test_sg_simplex_axis_pairs.py
+│   ├── test_sg_simplex_block_structure.py
+│   ├── test_sg_simplex_cycle_inventory.py
 │   ├── test_sg_simplex_graph.py
+│   ├── test_sg_simplex_h4_cycle_expansion.py
+│   ├── test_sg_simplex_h4_exact_certificate.py
+│   ├── test_sg_simplex_h4_general_axes.py
+│   ├── test_sg_simplex_h6_block_law.py
+│   ├── test_sg_simplex_h6_exact_certificate.py
 │   ├── test_split_automaton.py
 │   ├── test_theta.py
 │   └── test_trace_word_counts.py
@@ -384,6 +408,10 @@ Evgeny-Theorem/
 | [docs/SPLIT_AUTOMATON.md](docs/SPLIT_AUTOMATON.md) | Recursive split rule and its structural explanation. |
 | [docs/HIGHER_MOMENTS.md](docs/HIGHER_MOMENTS.md) | Full H⁶, H⁸, H¹⁰, and H¹² formulas and proof boundaries. |
 | [docs/MULTIEDGE_COMPARISON.md](docs/MULTIEDGE_COMPARISON.md) | Multiedge model beside the one-flux-edge theorems, both orientation conventions, closed forms and certificates. |
+| [docs/SG3D_H4_DEFECT.md](docs/SG3D_H4_DEFECT.md) | Fourth-moment defect of the $SU(2)$ operator on Sierpiński simplex graphs: models, closed forms, certificates. |
+| [docs/SG_SIMPLEX_H4_PROOF.md](docs/SG_SIMPLEX_H4_PROOF.md) | Proof of the one-flux-edge fourth-moment formula for all $d$ and $m$. |
+| [docs/SG3D_H6_DEFECT.md](docs/SG3D_H6_DEFECT.md) | Sixth-moment defect on simplex graphs: closed form and integer tables. |
+| [docs/SG3D_H6_BLOCK_LAW.md](docs/SG3D_H6_BLOCK_LAW.md) | Block law for the sixth-moment defect with arbitrary axes and weights as polynomials in $d$. |
 | [formalization/README.md](formalization/README.md) | Lean theorem, proof architecture, build command, and module map. |
 | [formalization/HIGHER_MOMENT_RESEARCH_LOG.md](formalization/HIGHER_MOMENT_RESEARCH_LOG.md) | Chronological higher-moment research journal. |
 | [formalization/PROOF_WORK_LOG.md](formalization/PROOF_WORK_LOG.md) | Chronological Lean proof-development journal. |
