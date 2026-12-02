@@ -48,3 +48,5 @@ Reproduce:
 PYTHONPATH=src:. python3 computational/sg_simplex_h6_exact_certificate.py
 PYTHONPATH=src:. python3 -m pytest tests/test_sg_simplex_h6_exact_certificate.py -q
 ```
+
+For arbitrary axes the defect is a sum of contributions of the level-one blocks with weights that depend only on the type of the block; see `docs/SG3D_H6_BLOCK_LAW.md`.
