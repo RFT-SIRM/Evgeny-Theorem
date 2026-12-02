@@ -48,6 +48,30 @@ Weights of $a_0$ (pairs $(i,j)$), $a_1$ and $b_3$ (coefficient of $\det(n_0,n_1,
 | G | $-72;\ 3876;\ 3876;\ 2508$ | $336;\ -168;\ -168;\ 24$ | 168 |
 | L | $-84;\ 3876;\ 3876;\ 2508$ | $336;\ -168;\ -168;\ 24$ | 168 |
 
+## Weights for every dimension
+
+For $d\ge2$ the weights are given by formulas in $d$. Write $k$ for the number of glued
+corners among the local corners 0 and 1 of the block ($k=0,1,1,2,2$ for the types I, E0/E1,
+G/L; E0 has corner 1 glued and corner 0 global, E1 the reverse). The weights of the whole graph
+(type I) are
+$$W^{(0)}_{01}=-12(2d-3)(d-1),\quad W^{(0)}_{0j}=W^{(0)}_{1j}=192d^2+384d+60,\quad
+W^{(0)}_{ij}=276d^2+168d-408\ \ (2\le i<j),$$
+$$W^{(1)}_{01}=12(3d+2)(d-1),\quad W^{(1)}_{0j}=W^{(1)}_{1j}=-12(3d+2),\quad
+W^{(1)}_{ij}=24,\quad W^{(3)}=36d+24,$$
+and a block of type E0, E1, G or L changes them by
+
+* $W^{(0)}_{0j}\mathrel{+}=12d(7d+5)$ if corner 0 is glued and $W^{(0)}_{1j}\mathrel{+}=12d(7d+5)$
+  if corner 1 is glued;
+* $W^{(0)}_{ij}\mathrel{+}=-12d\,k$ for $2\le i<j$;
+* $W^{(1)}_{01}\mathrel{+}=6d(d-1)\,k$ and $W^{(1)}_{0j},W^{(1)}_{1j}\mathrel{+}=-6d\,k$;
+* $W^{(3)}\mathrel{+}=6d\,k$;
+* $W^{(0)}_{01}\mathrel{+}=-12$ for type L only.
+
+For $d=2$ and $d=3$ these reproduce the tables above. They were fitted on $d=2,3,4$ and then
+confirmed on $d=5$, where block weights measured independently agree for the types I, E0, E1 and
+L in every entry (the class sums $g_{01}$, $\sum_j g_{0j}$, $\sum_j g_{1j}$, $\sum g_{ij}$ and
+$\sum_j\det(n_0,n_1,n_j)$ were measured; the exact checks below test every individual pair).
+
 A block contributes nothing when all its axes equal the control axis, since every factor
 $n_i\cdot n_j-1$ vanishes and the determinants are zero.
 
@@ -66,8 +90,8 @@ the form $A\,(d+1)^{m-2}+B$ of `docs/SG3D_H6_DEFECT.md`; the law reproduces thos
 `computational/sg_simplex_h6_block_law.py` compares the law with the exact $\operatorname{Tr}H^6$
 (rational arithmetic) at 13 rational angle nodes, which determines the degree-6
 trigonometric polynomial at each $(d,m)$, for non-orthogonal rational unit axes such as
-$(3/5,4/5,0)$ and $(2/3,1/3,2/3)$ and several axis assignments. Checked: $d=2$ at
-$m=1,\dots,5$ and $d=3$ at $m=1,2,3$. The weights were obtained by randomizing the axes of
+$(3/5,4/5,0)$ and $(2/3,1/3,2/3)$ and several axis assignments. Checked exactly: $d=2$ at
+$m=1,\dots,5$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,2,3$, $d=5$ at $m=1,2$ and $d=6$ at $m=1$. The weights were obtained by randomizing the axes of
 one block while all other cells carry the control axis and fitting the Fourier coefficients of
 the defect to the Gram entries and triple products of that block; the fit residuals were at
 the level of $10^{-10}$ and all weights are integers.

@@ -26,7 +26,8 @@ degree at most 6 in phi, so equality at 13 distinct rational nodes at a fixed
 (d, m) and fixed rational axes is an identity for all angles. The weight tables below
 were measured with one block randomized and the others on the control axis; this
 module checks the resulting law exactly against the full trace for non-orthogonal
-rational axes.
+rational axes. In every dimension d >= 2 the weights are given by the formulas in
+``weights`` (checked against measured tables for d = 2, ..., 5).
 
 Uses only the standard library plus the repository's graph modules.
 """
@@ -34,6 +35,7 @@ Uses only the standard library plus the repository's graph modules.
 from __future__ import annotations
 
 from fractions import Fraction
+from functools import lru_cache
 from itertools import combinations
 
 from computational.multiedge_p4_exact_certificate import (
@@ -57,30 +59,54 @@ F = Fraction
 
 
 
-# WEIGHTS[d][type] = (W0, W1, W3): W0, W1 map (i, j) -> weight, W3 maps (i, j, k) -> weight.
-def _table(d, a0, a1, b3):
-    r = d + 1
-    pairs = list(combinations(range(r), 2))
-    triples = [(0, 1, k) for k in range(2, r)]
-    return (dict(zip(pairs, a0)), dict(zip(pairs, a1)), {t: b3 for t in triples})
-
-
-WEIGHTS = {
-    2: {
-        "I": _table(2, (-12, 1596, 1596), (96, -96, -96), 96),
-        "E0": _table(2, (-12, 1596, 2052), (108, -108, -108), 108),
-        "E1": _table(2, (-12, 2052, 1596), (108, -108, -108), 108),
-        "G": _table(2, (-12, 2052, 2052), (120, -120, -120), 120),
-        "L": _table(2, (-24, 2052, 2052), (120, -120, -120), 120),
-    },
-    3: {
-        "I": _table(3, (-72, 2940, 2940, 2940, 2940, 2580), (264, -132, -132, -132, -132, 24), 132),
-        "E0": _table(3, (-72, 2940, 2940, 3876, 3876, 2544), (300, -150, -150, -150, -150, 24), 150),
-        "E1": _table(3, (-72, 3876, 3876, 2940, 2940, 2544), (300, -150, -150, -150, -150, 24), 150),
-        "G": _table(3, (-72, 3876, 3876, 3876, 3876, 2508), (336, -168, -168, -168, -168, 24), 168),
-        "L": _table(3, (-84, 3876, 3876, 3876, 3876, 2508), (336, -168, -168, -168, -168, 24), 168),
-    },
+_GLUED = {  # type -> (corner 0 glued, corner 1 glued, extra last-digit term)
+    "I": (0, 0, 0),
+    "E0": (0, 1, 0),
+    "E1": (1, 0, 0),
+    "G": (1, 1, 0),
+    "L": (1, 1, 1),
 }
+
+
+@lru_cache(maxsize=None)
+def weights(d: int, typ: str):
+    """(W0, W1, W3) of a block of the given type in dimension d >= 2.
+
+    W0, W1 map the local pair (i, j) to its weight, W3 maps (0, 1, j) to its weight.
+    The weights of the whole graph (type I) are quadratic in d; each glued corner among the
+    corners 0 and 1 adds a correction, and a block whose last digit is at least 2 (type L)
+    has W0[(0, 1)] lowered by 12.
+    """
+    c0, c1, last = _GLUED[typ]
+    k = c0 + c1
+    w01 = -12 * (2 * d - 3) * (d - 1)
+    w_s = 192 * d * d + 384 * d + 60
+    w_r = 276 * d * d + 168 * d - 408
+    f01 = 12 * (3 * d + 2) * (d - 1)
+    f_s = -12 * (3 * d + 2)
+    f_r = 24
+    u = 36 * d + 24
+    delta_s = 12 * d * (7 * d + 5)
+    delta_r = -12 * d
+    alpha, beta, gamma = 6 * d * (d - 1), -6 * d, 6 * d
+    r = d + 1
+    w0, w1, w3 = {}, {}, {}
+    for i, j in combinations(range(r), 2):
+        if (i, j) == (0, 1):
+            w0[(i, j)] = w01 - 12 * last
+            w1[(i, j)] = f01 + alpha * k
+        elif i == 0:
+            w0[(i, j)] = w_s + delta_s * c0
+            w1[(i, j)] = f_s + beta * k
+        elif i == 1:
+            w0[(i, j)] = w_s + delta_s * c1
+            w1[(i, j)] = f_s + beta * k
+        else:
+            w0[(i, j)] = w_r + delta_r * k
+            w1[(i, j)] = f_r
+    for j in range(2, r):
+        w3[(0, 1, j)] = u + gamma * k
+    return w0, w1, w3
 
 
 def block_type(d: int, m: int, b: int) -> str:
@@ -116,7 +142,7 @@ def closed_form(d: int, m: int, t: Fraction, axes_of_cell) -> Fraction:
     r = d + 1
     total = F(0)
     for b in range(r ** (m - 1)):
-        w0, w1, w3 = WEIGHTS[d][block_type(d, m, b)]
+        w0, w1, w3 = weights(d, block_type(d, m, b))
         loc = [axes_of_cell(r * b + i) for i in range(r)]
         a0 = sum(w * (_dot(loc[i], loc[j]) - 1) for (i, j), w in w0.items())
         a1 = sum(w * (_dot(loc[i], loc[j]) - 1) for (i, j), w in w1.items())
