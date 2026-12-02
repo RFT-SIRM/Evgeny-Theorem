@@ -183,9 +183,9 @@ These two finite identities are exact symbolic certificates, checked by `tests/t
 | Arbitrary real $SU(2)$ axes | **Lean-kernel module** | `GeneralAxes.lean`: `RealAxis3`, the Hermitian Pauli matrix of a real unit vector, rotation, adjoint and unitarity identities. |
 | One-flux-edge operator for arbitrary axes | **Lean-kernel module** | `GeneralAxesOperator.lean`: restriction to the X/Y/Z operator, unitarity of every edge unitary, degree identity, zero-angle axis independence. |
 | Multiedge operator (all three directed sides of every face) | **Lean module** | `GeneralAxesMultiedge.lean`: face-side blocks, directed face-side cycle classification, ordered trace sums. |
-| Multiedge H⁴, H⁶, H⁸ defects for independent side angles $(\theta_1,\theta_2,\theta_3)$ | **Exact finite certificates** | Fourier tables in $(\theta_1/2,\theta_2/2,\theta_3/2)$ verified on full product grids: H⁴ at $m=1$–$4$, H⁶ at $m=2$–$4$, H⁸ at $m=2,3$; exact checks on sampled points also at $m=5$ (H⁶) and $m=4,5$ (H⁸). |
+| Multiedge H⁴, H⁶, H⁸ defects for independent side angles $(\theta_1,\theta_2,\theta_3)$ | **Exact finite certificates** | Fourier tables in $(\theta_1/2,\theta_2/2,\theta_3/2)$ verified on full product grids: H⁴ at $m=1,\dots,4$, H⁶ at $m=2,\dots,4$, H⁸ at $m=2,3$; exact checks on sampled points also at $m=5$ (H⁶) and $m=4,5$ (H⁸). |
 | Single-flux-edge closed forms in the geometric orientation | **Exact finite checks** | H⁴ for $m\geq1$ and H⁶, H⁸ for $m\geq2$, compared with the index-orientation theorems in `docs/MULTIEDGE_COMPARISON.md`. |
-| Sierpiński simplex graphs $SG_d(m)$, any dimension $d$ | **Python module with exact tests** | `sg_simplex_graph.py`: $d=2$ reproduces `sg_graph.py` index for index at $m=1$–$6$; vertex, edge and cell counts checked for $d=1$–$4$. |
+| Sierpiński simplex graphs $SG_d(m)$, any dimension $d$ | **Python module with exact tests** | `sg_simplex_graph.py`: $d=2$ reproduces `sg_graph.py` index for index at $m=1,\dots,6$; vertex, edge and cell counts checked for $d=1,\dots,4$. |
 
 A finite exact certificate, a numerical regression, and a Lean-kernel theorem are not interchangeable. The documentation preserves these proof boundaries explicitly.
 
