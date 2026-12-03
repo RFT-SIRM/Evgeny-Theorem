@@ -146,3 +146,42 @@ rational angle nodes, for $d=2$ at $m=1,2,3$, $d=3$ at $m=1,2,3$, $d=4$ at $m=1,
 $d=5$ at $m=1$. Tests: `tests/test_sg_simplex_h4_general_axes.py`.
 
 A written proof of the model-one formula for all $d$ and $m$, with the structural facts it uses, is in `docs/SG_SIMPLEX_H4_PROOF.md`; the facts are checked on the built graphs by `tests/test_sg_simplex_block_structure.py`.
+
+## Model all with arbitrary axes, level one
+
+In model all every edge $(v_i,v_j)$, $i<j$, of cell $k$ carries $U_k=\cos\varphi\,I-i\sin\varphi\,(n_k\cdot\sigma)$
+(adjoint in the other direction) and the control uses one common axis. On $SG_d(1)$, with
+$g_{ij}=n_i\cdot n_j$ and $\varphi=\theta/2$,
+$$\Delta_4=\sum_{k=0}^{4}a_k\cos k\varphi+\sum_{k=1}^{4}b_k\sin k\varphi,$$
+where $a_k$ is a constant plus a linear combination of the $g_{ij}$ (plus, for $d=3$, a multiple of
+$g_{01}g_{23}+g_{02}g_{13}+g_{03}g_{12}$) and $b_k$ is a linear combination of the determinants
+$\det(n_i,n_j,n_l)$. All coefficients are integers and each $a_k$ vanishes when every axis equals the
+control axis. For $d=2$ ($g_{01},g_{02},g_{12}$; one determinant $D=\det(n_0,n_1,n_2)$):
+
+| $k$ | $a_k$ | $b_k$ |
+|---|---|---|
+| 0 | $-28+12g_{01}+4g_{02}+12g_{12}$ | |
+| 1 | $48-48g_{01}+48g_{02}-48g_{12}$ | $144D$ |
+| 2 | $24-8(g_{01}+g_{02}+g_{12})$ | $-8D$ |
+| 3 | $-48+48g_{01}-48g_{02}+48g_{12}$ | $-48D$ |
+| 4 | $4-4g_{01}+4g_{02}-4g_{12}$ | $4D$ |
+
+For $d=3$, with $Q=g_{01}g_{23}+g_{02}g_{13}+g_{03}g_{12}$ and the determinants
+$D_{012},D_{013},D_{023},D_{123}$:
+
+| $k$ | $a_k$ | $b_k$ |
+|---|---|---|
+| 0 | $-190+54g_{01}+10g_{02}+6g_{03}+38g_{12}+10g_{13}+54g_{23}+6Q$ | |
+| 1 | $288-144g_{01}+144g_{03}-144g_{12}-144g_{23}$ | $216(D_{012}+D_{013}+D_{023}+D_{123})$ |
+| 2 | $152-32(g_{01}+g_{03}+g_{12}+g_{23})-8Q$ | $-12D_{012}-28D_{013}-28D_{023}-12D_{123}$ |
+| 3 | $-288+144g_{01}-144g_{03}+144g_{12}+144g_{23}$ | $-72(D_{012}+D_{013}+D_{023}+D_{123})$ |
+| 4 | $38-22g_{01}-10g_{02}+26g_{03}-6g_{12}-10g_{13}-22g_{23}+2Q$ | $6D_{012}+14D_{013}+14D_{023}+6D_{123}$ |
+
+The weights depend on the relative order of the cell indices (for example the coefficients of
+$\sin2\varphi$ differ between the triples $\{0,1,2\},\{1,2,3\}$ and $\{0,1,3\},\{0,2,3\}$) because the edge
+directions follow the local index order.
+
+`computational/sg_simplex_h4_all_edges_level_one.py` checks these laws exactly for non-orthogonal rational
+axes at nine rational angle nodes, for $d=2$ and $d=3$ and several axis assignments; for the axes $X,Y,Z$
+by $k \bmod 3$ they reproduce the integer tables above. Tests:
+`tests/test_sg_simplex_h4_all_edges_level_one.py`.
