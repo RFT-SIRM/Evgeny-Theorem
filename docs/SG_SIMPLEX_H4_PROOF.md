@@ -5,8 +5,8 @@ $U_k=\cos\varphi\,I-i\sin\varphi\,(n_k\cdot\sigma)$, $\varphi=\theta/2$, on its 
 $(v_0,v_1)$ (directed $v_0\to v_1$) and the identity on its other edges; the reverse
 direction carries $U_k^\dagger$. The control puts the same axis $n_0'$ on every cell.
 With $H=D-A$ and $s=\sin\varphi$,
-$$\Delta_4=\operatorname{Tr}H^4-\operatorname{Tr}H_{\mathrm C}^4
-=-16\,s^2\sum_{b=0}^{(d+1)^{m-1}-1}\ \sum_{\substack{0\le i<j\le d\\(i,j)\ne(0,1)}}
+$$\Delta_4=\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4
+=-16\,s^2\sum_{b=0}^{(d+1)^{m-1}-1}\ \sum_{0\le i<j\le d,\ (i,j)\ne(0,1)}
 \bigl(1-n_{(d+1)b+i}\cdot n_{(d+1)b+j}\bigr).$$
 For the axes $X,Y,Z$ by $k \bmod 3$ this equals
 $-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}s^2$.
@@ -39,19 +39,19 @@ are checked on the built graphs.
 ## 1. Reduction to cycles
 
 Write $A[x,y]=U(x\to y)$ on edges, $A[y,x]=U(x\to y)^\dagger$, and $D=\deg\cdot I$. Then
-$$\operatorname{Tr}H^4=\operatorname{Tr}D^4+4\operatorname{Tr}(D^2A^2)+2\operatorname{Tr}(DADA)
--4\operatorname{Tr}(DA^3)+\operatorname{Tr}A^4,$$
-because $\operatorname{Tr}(D^3A)=0$. Since $U U^\dagger=I$, $\operatorname{Tr}(D^2A^2)$ and
-$\operatorname{Tr}(DADA)$ equal sums of degrees and do not depend on the rotations.
+$$\mathrm{Tr}H^4=\mathrm{Tr}D^4+4\mathrm{Tr}(D^2A^2)+2\mathrm{Tr}(DADA)
+-4\mathrm{Tr}(DA^3)+\mathrm{Tr}A^4,$$
+because $\mathrm{Tr}(D^3A)=0$. Since $U U^\dagger=I$, $\mathrm{Tr}(D^2A^2)$ and
+$\mathrm{Tr}(DADA)$ equal sums of degrees and do not depend on the rotations.
 
 A closed walk of length 3 is a triangle. A closed walk $x_0x_1x_2x_3x_0$ of length 4 with
 $x_0=x_2$ or $x_1=x_3$ has holonomy $I$ ($U U^\dagger=I$ twice); otherwise all four
 vertices are distinct, a simple 4-cycle. A triangle $\{a,b,c\}$ gives 6 closed walks and
-contributes $-4(d_a+d_b+d_c)\cdot 2\operatorname{Re}\operatorname{Tr}W$; a simple 4-cycle
-gives 8 closed walks and contributes $8\operatorname{Re}\operatorname{Tr}W$ ($W$ the
+contributes $-4(d_a+d_b+d_c)\cdot 2\mathrm{Re}\mathrm{Tr}W$; a simple 4-cycle
+gives 8 closed walks and contributes $8\mathrm{Re}\mathrm{Tr}W$ ($W$ the
 holonomy). Hence
 $$\Delta_4=-8\sum_{\text{triangles}}(d_a+d_b+d_c)\,\delta_T+8\sum_{\text{4-cycles}}\delta_C,
-\qquad \delta=\operatorname{Re}\operatorname{Tr}W-\operatorname{Re}\operatorname{Tr}W_{\mathrm C}.$$
+\qquad \delta=\mathrm{Re}\mathrm{Tr}W-\mathrm{Re}\mathrm{Tr}W_{\mathrm C}.$$
 A cycle with no designated edge has $W=I$, and with exactly one has $W=U_k^{\pm1}$, whose
 real trace is $2\cos\varphi$ for every axis; in both cases $\delta=0$.
 
@@ -97,7 +97,7 @@ $\{i,j\}\ne\{0,1\}$ of cells of the block, $\binom{d+1}{2}-1$ of them.
 ## 4. The holonomy trace
 
 For such a cycle $W=U_iU_j^\dagger$ up to cyclic order and orientation, and
-$$\operatorname{Tr}(U_iU_j^\dagger)=\operatorname{Tr}\bigl[(c-is\,n_i\!\cdot\!\sigma)(c+is\,n_j\!\cdot\!\sigma)\bigr]
+$$\mathrm{Tr}(U_iU_j^\dagger)=\mathrm{Tr}\bigl[(c-is\,n_i\!\cdot\!\sigma)(c+is\,n_j\!\cdot\!\sigma)\bigr]
 =2c^2+2s^2\,n_i\!\cdot\!n_j,$$
 while the control (both axes $n_0'$) gives $2$. So $\delta_C=-2s^2(1-n_i\cdot n_j)$.
 
@@ -117,7 +117,7 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Three pieces are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\operatorname{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
+  Facts 1–3 as theorems about it. Three pieces are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
   `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
   (Section 5: the number of pairs of cells with different axes does not depend on the
   position of the block, `diffAxisPairs_shift`, and the first two cells of a block always

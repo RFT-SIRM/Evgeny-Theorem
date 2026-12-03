@@ -12,7 +12,7 @@ directed edge $v_i\to v_j$ ($i<j$) of a cell the rotation is
 $U=\cos(\theta/2)\,I-i\sin(\theta/2)\,\sigma_{\text{axis}}$; the reverse direction carries
 $U^\dagger$. The operator is $H=D-A$ with $D$ the vertex degree and $A[x,y]=U(x\to y)$.
 The control $H_{\mathrm{C}}$ uses the $Z$ axis on every cell, and
-$$\Delta_4=\operatorname{Tr}(H^4)-\operatorname{Tr}(H_{\mathrm{C}}^4).$$
+$$\Delta_4=\mathrm{Tr}(H^4)-\mathrm{Tr}(H_{\mathrm{C}}^4).$$
 
 Two models, kept separate:
 
@@ -49,7 +49,7 @@ with integer coefficients
 
 ## Verification
 
-`computational/sg_simplex_h4_exact_certificate.py` evaluates $\operatorname{Tr}(H^4)$
+`computational/sg_simplex_h4_exact_certificate.py` evaluates $\mathrm{Tr}(H^4)$
 exactly in integer arithmetic at nine rational nodes. For fixed $(d,m)$ the defect is a
 trigonometric polynomial of degree at most 4 in $\varphi$, so agreement at nine distinct
 nodes is an identity for all real angles at that $(d,m)$.
@@ -103,10 +103,10 @@ exactly two), giving $2|V|=(d+1)^{m+1}+d+1$. The theorems use only `propext` and
 
 ## Cycle expansion for model one
 
-For $H=D-A$ the terms $\operatorname{Tr}(D^3A)$ vanish and $\operatorname{Tr}(D^2A^2)$,
-$\operatorname{Tr}(DADA)$ do not depend on the rotations, so
-$$\Delta_4=-8\sum_{\text{triangles}}(d_a+d_b+d_c)\,\delta\operatorname{Re}\operatorname{Tr}W
-+8\sum_{\text{4-cycles}}\delta\operatorname{Re}\operatorname{Tr}W,$$
+For $H=D-A$ the terms $\mathrm{Tr}(D^3A)$ vanish and $\mathrm{Tr}(D^2A^2)$,
+$\mathrm{Tr}(DADA)$ do not depend on the rotations, so
+$$\Delta_4=-8\sum_{\text{triangles}}(d_a+d_b+d_c)\,\delta\mathrm{Re}\mathrm{Tr}W
++8\sum_{\text{4-cycles}}\delta\mathrm{Re}\mathrm{Tr}W,$$
 where $W$ is the holonomy of the cycle and $\delta$ is the value for $H$ minus the value
 for the control. `computational/sg_simplex_h4_cycle_expansion.py` checks, by exact
 enumeration, that
@@ -116,7 +116,7 @@ enumeration, that
   different cells and are traversed in opposite directions;
 * for two rotated edges with unit axes $n_i,n_j$ the holonomy trace is
   $2(\cos^2\varphi+\sin^2\varphi\,n_i\cdot n_j)$ against $2$ for the control, so
-  $\delta\operatorname{Re}\operatorname{Tr}W=-2s^2(1-n_i\cdot n_j)$, which is $-2s^2$
+  $\delta\mathrm{Re}\mathrm{Tr}W=-2s^2(1-n_i\cdot n_j)$, which is $-2s^2$
   for different axes and $0$ for equal axes;
 * the 4-cycles with two rotated edges correspond one to one to the pairs of cells in a
   level-one block except the pair of its first two cells.
@@ -135,7 +135,7 @@ angles. Tests: `tests/test_sg_simplex_h4_cycle_expansion.py`.
 
 The cycle expansion gives the defect for any assignment of unit axes $n_k$ to the cells,
 not only $X,Y,Z$ by $k \bmod 3$. For model one, with the control using one common axis,
-$$\Delta_4=-16\,s^2\sum_{b}\ \sum_{\substack{i<j\\ (i,j)\neq(0,1)}}\bigl(1-n_{(d+1)b+i}\cdot n_{(d+1)b+j}\bigr),$$
+$$\Delta_4=-16\,s^2\sum_{b}\ \sum_{i<j,\ (i,j)\neq(0,1)}\bigl(1-n_{(d+1)b+i}\cdot n_{(d+1)b+j}\bigr),$$
 where $b$ runs over the $(d+1)^{m-1}$ level-one blocks and $i,j$ over the $d+1$ cells of a
 block. For orthogonal axes $X,Y,Z$ by $k\bmod 3$ this is
 $-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}s^2$; equal axes give $0$.

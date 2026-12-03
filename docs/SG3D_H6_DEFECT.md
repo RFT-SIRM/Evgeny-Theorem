@@ -4,7 +4,7 @@ Setting as in `docs/SG3D_H4_DEFECT.md`, model one: on $SG_d(m)$ the edge $(v_0,v
 cell $k$ carries the rotation $\exp(-i\varphi\,\sigma_{\text{axis}})$, $\varphi=\theta/2$,
 about $X,Y,Z$ according to $k \bmod 3$ (reverse direction: adjoint); the control uses $Z$
 on every cell; $H=D-A$ and
-$$\Delta_6=\operatorname{Tr}(H^6)-\operatorname{Tr}(H_{\mathrm C}^6).$$
+$$\Delta_6=\mathrm{Tr}(H^6)-\mathrm{Tr}(H_{\mathrm C}^6).$$
 
 ## Result
 
@@ -34,7 +34,7 @@ $x(m+1)=r\,x(m)-d\,B_x$ for $m\ge2$.
 
 ## Verification
 
-`computational/sg_simplex_h6_exact_certificate.py` evaluates $\operatorname{Tr}(H^6)$ exactly
+`computational/sg_simplex_h6_exact_certificate.py` evaluates $\mathrm{Tr}(H^6)$ exactly
 in integer arithmetic at 13 rational nodes. The defect is a trigonometric polynomial of
 degree at most 6 in $\varphi$, so agreement at 13 distinct nodes is an identity for all real
 angles at that $(d,m)$. Levels checked exactly: $d=2$ at $m=1,\dots,5$; $d=3$ at

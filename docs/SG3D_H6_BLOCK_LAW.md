@@ -3,7 +3,7 @@
 Setting as in `docs/SG3D_H6_DEFECT.md` with arbitrary unit axes $n_k$ in place of
 $X,Y,Z$ by $k \bmod 3$: on $SG_d(m)$ the edge $(v_0,v_1)$ of cell $k$ carries
 $U_k=\cos\varphi\,I-i\sin\varphi\,(n_k\cdot\sigma)$, $\varphi=\theta/2$; the control uses one
-common axis; $\Delta_6=\operatorname{Tr}H^6-\operatorname{Tr}H_{\mathrm C}^6$.
+common axis; $\Delta_6=\mathrm{Tr}H^6-\mathrm{Tr}H_{\mathrm C}^6$.
 
 ## Statement
 
@@ -60,12 +60,12 @@ $$W^{(1)}_{01}=12(3d+2)(d-1),\quad W^{(1)}_{0j}=W^{(1)}_{1j}=-12(3d+2),\quad
 W^{(1)}_{ij}=24,\quad W^{(3)}=36d+24,$$
 and a block of type E0, E1, G or L changes them by
 
-* $W^{(0)}_{0j}\mathrel{+}=12d(7d+5)$ if corner 0 is glued and $W^{(0)}_{1j}\mathrel{+}=12d(7d+5)$
-  if corner 1 is glued;
-* $W^{(0)}_{ij}\mathrel{+}=-12d\,k$ for $2\le i<j$;
-* $W^{(1)}_{01}\mathrel{+}=6d(d-1)\,k$ and $W^{(1)}_{0j},W^{(1)}_{1j}\mathrel{+}=-6d\,k$;
-* $W^{(3)}\mathrel{+}=6d\,k$;
-* $W^{(0)}_{01}\mathrel{+}=-12$ for type L only.
+* $W^{(0)}_{0j}$ increases by $12d(7d+5)$ if corner 0 is glued, and $W^{(0)}_{1j}$ increases by
+  the same amount if corner 1 is glued;
+* $W^{(0)}_{ij}$ for $2\le i<j$ changes by $-12d\,k$;
+* $W^{(1)}_{01}$ increases by $6d(d-1)\,k$, and $W^{(1)}_{0j},W^{(1)}_{1j}$ change by $-6d\,k$;
+* $W^{(3)}$ increases by $6d\,k$;
+* for type L only, $W^{(0)}_{01}$ changes by $-12$.
 
 For $d=2$ and $d=3$ these reproduce the tables above. They were fitted on $d=2,3,4$ and then
 confirmed on $d=5$, where block weights measured independently agree for the types I, E0, E1 and
@@ -87,7 +87,7 @@ the form $A\,(d+1)^{m-2}+B$ of `docs/SG3D_H6_DEFECT.md`; the law reproduces thos
 
 ## Verification
 
-`computational/sg_simplex_h6_block_law.py` compares the law with the exact $\operatorname{Tr}H^6$
+`computational/sg_simplex_h6_block_law.py` compares the law with the exact $\mathrm{Tr}H^6$
 (rational arithmetic) at 13 rational angle nodes, which determines the degree-6
 trigonometric polynomial at each $(d,m)$, for non-orthogonal rational unit axes such as
 $(3/5,4/5,0)$ and $(2/3,1/3,2/3)$ and several axis assignments. Checked exactly: $d=2$ at
