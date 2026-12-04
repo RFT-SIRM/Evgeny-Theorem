@@ -22,6 +22,10 @@ excursions v -> w -> v of length 2. (Type L has the additional 6-cycle of
 ``docs/SG3D_H6_TYPE_RULE.md`` and is not part of this model.) The identity is checked exactly
 at 13 rational angle nodes for non-orthogonal rational axes.
 
+The more general statement (``weights_pp``): for any numbers p0, p1 of pendant neighbours at the
+corners 0 and 1, of any degree, the weights are explicit polynomials in d, p0, p1; the types I, E0,
+E1, G are the values at p0, p1 in {0, d}.
+
 Uses only the standard library plus the repository's graph modules.
 """
 
@@ -56,7 +60,19 @@ def _corners(cells, r):
 
 
 def trace_h6(d: int, t: Fraction, axes_of_cell, control: bool, glued) -> Fraction:
-    """Exact Tr(H^6) of the block with pendant vertices at the glued corners."""
+    """Exact Tr(H^6) of the block with d pendant vertices at each glued corner."""
+    counts = [d if i in glued else 0 for i in (0, 1)]
+    return trace_h6_pp(d, t, axes_of_cell, control, counts[0], counts[1], 2 * d)
+
+
+def trace_h6_pp(
+    d: int, t: Fraction, axes_of_cell, control: bool, p0: int, p1: int, leaf_degree: int
+) -> Fraction:
+    """Exact Tr(H^6) of the block with p0, p1 pendant vertices at the corners 0, 1.
+
+    Every pendant vertex is joined by an edge with the identity connection and has D-degree
+    `leaf_degree`; the degree of the corner counts the pendant edges.
+    """
     c, s = _node(t)
     verts, edges, cells = sg_simplex_graph_with_cells(d, 1)
     r = d + 1
@@ -67,12 +83,12 @@ def trace_h6(d: int, t: Fraction, axes_of_cell, control: bool, glued) -> Fractio
         degree[a] += 1
         degree[b] += 1
     pendant = []
-    for which in glued:
+    for which, count in ((0, p0), (1, p1)):
         v = corner[which]
-        for _ in range(d):
+        for _ in range(count):
             pendant.append((v, n))
             degree[v] += 1
-            degree.append(F(2 * d))
+            degree.append(F(leaf_degree))
             n += 1
     flux = {}
     for k, cell in enumerate(cells):
@@ -130,6 +146,61 @@ def block_value(d: int, t: Fraction, axes_of_cell, typ: str) -> Fraction:
     a1 = sum(w * (_dot(loc[i], loc[j]) - 1) for (i, j), w in w1.items())
     b3 = sum(w * _det3(loc[i], loc[j], loc[k]) for (i, j, k), w in w3.items())
     return 2 * a0 * s * s + 4 * a1 * c * s * s - 4 * b3 * s**3
+
+
+def weights_pp(d: int, p0: int, p1: int):
+    """Weights of a block whose corners 0 and 1 have p0 and p1 outside neighbours.
+
+    Polynomials in d, p0, p1; the degree of the neighbours does not matter. For (p0, p1)
+    equal to (0, 0), (0, d), (d, 0), (d, d) these are the weights of the types I, E0, E1, G
+    of ``sg_simplex_h6_block_law.weights``.
+    """
+    w01 = -12 * (2 * d - 3) * (d - 1)
+    w_s = 192 * d * d + 384 * d + 60
+    w_r = 276 * d * d + 168 * d - 408
+    f01 = 12 * (3 * d + 2) * (d - 1)
+    f_s = -12 * (3 * d + 2)
+    u = 36 * d + 24
+
+    def delta_s(p):
+        return 12 * p * p + (72 * d + 60) * p
+
+    total = p0 + p1
+    r = d + 1
+    w0, w1, w3 = {}, {}, {}
+    for i, j in combinations(range(r), 2):
+        if (i, j) == (0, 1):
+            w0[(i, j)], w1[(i, j)] = w01, f01 + 6 * (d - 1) * total
+        elif i == 0:
+            w0[(i, j)], w1[(i, j)] = w_s + delta_s(p0), f_s - 6 * total
+        elif i == 1:
+            w0[(i, j)], w1[(i, j)] = w_s + delta_s(p1), f_s - 6 * total
+        else:
+            w0[(i, j)], w1[(i, j)] = w_r - 12 * total, 24
+    for j in range(2, r):
+        w3[(0, 1, j)] = u + 6 * total
+    return w0, w1, w3
+
+
+def block_value_pp(d: int, t: Fraction, axes_of_cell, p0: int, p1: int) -> Fraction:
+    c, s = _node(t)
+    loc = [axes_of_cell(i) for i in range(d + 1)]
+    w0, w1, w3 = weights_pp(d, p0, p1)
+    a0 = sum(w * (_dot(loc[i], loc[j]) - 1) for (i, j), w in w0.items())
+    a1 = sum(w * (_dot(loc[i], loc[j]) - 1) for (i, j), w in w1.items())
+    b3 = sum(w * _det3(loc[i], loc[j], loc[k]) for (i, j, k), w in w3.items())
+    return 2 * a0 * s * s + 4 * a1 * c * s * s - 4 * b3 * s**3
+
+
+def certify_pp(d: int, p0: int, p1: int, leaf_degree: int = 1, axes_of_cell=axis_of_cell) -> int:
+    """Exact check at 13 nodes for p0, p1 pendant neighbours of any degree."""
+    for node in NODES:
+        t = F(*node)
+        direct = trace_h6_pp(d, t, axes_of_cell, False, p0, p1, leaf_degree) - trace_h6_pp(
+            d, t, axes_of_cell, True, p0, p1, leaf_degree
+        )
+        assert direct == block_value_pp(d, t, axes_of_cell, p0, p1), (d, p0, p1, node)
+    return len(NODES)
 
 
 def certify(d: int, typ: str, axes_of_cell=axis_of_cell) -> int:
