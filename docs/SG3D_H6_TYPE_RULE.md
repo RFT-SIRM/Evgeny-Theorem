@@ -52,13 +52,25 @@ vertex those of the type I.
 `computational/sg_simplex_h6_corner_model.py` checks this identity exactly (rational arithmetic, 13 angle
 nodes, non-orthogonal rational axes) for $d=2,3,4$ and all four types, and for $d=5$ and the types I, E0, G.
 
+More generally, give the corners 0 and 1 of the isolated block $p_0$ and $p_1$ pendant neighbours, of
+any degree. With $r=d+1$ cells the weights of the block law are then
+$$W^{(0)}_{01}=-12(2d-3)(d-1),\qquad W^{(0)}_{0j}=192d^2+384d+60+12p_0^2+(72d+60)\,p_0,$$
+$$W^{(0)}_{1j}=192d^2+384d+60+12p_1^2+(72d+60)\,p_1,\qquad W^{(0)}_{ij}=276d^2+168d-408-12(p_0+p_1),$$
+$$W^{(1)}_{01}=12(3d+2)(d-1)+6(d-1)(p_0+p_1),\quad W^{(1)}_{0j}=W^{(1)}_{1j}=-12(3d+2)-6(p_0+p_1),$$
+$$W^{(1)}_{ij}=24,\qquad W^{(3)}=36d+24+6(p_0+p_1),$$
+for $j\ge2$ and $2\le i<j$. They do not depend on the degrees of the pendant neighbours, and for
+$(p_0,p_1)\in\{(0,0),(0,d),(d,0),(d,d)\}$ they are the weights of the types I, E0, E1, G. This is checked
+exactly by `computational/sg_simplex_h6_corner_model.py` (`certify_pp`) for many pairs $(p_0,p_1)$ with
+$d=2,\dots,5$ and for leaf degrees 1 and 5. The independence of the leaf degree is expected: an
+excursion into a pendant neighbour that carries a factor $D$ there uses 3 of the 6 factors, and the
+remaining 3 can only close a triangle or a backtrack, which carry no defect.
+
 Part of the correction comes from the degree of the corner in $D$ alone (changing only the diagonal entry
 from $d$ to $2d$ reproduces the corrections to $W^{(0)}_{ij}$, $W^{(1)}$ and $W^{(3)}$ and all but $12d$ of
 the correction to $W^{(0)}_{0j}$, $W^{(0)}_{1j}$); the remaining $12d$ comes from the excursions
-$v\to w\to v$ into the neighbouring block, whose number is the number of its neighbours $d$. Other corners
-($v_j$, $j\ge2$) lie on no cycle with two designated edges, which is why a corner of the graph at a position
-$j\ge2$ does not change the weights. The polynomials in $d$ of the block law are therefore the values at
-$(p,q)=(d,2d)$ of the weights of the block with $p$ pendant vertices of degree $q$; they have not been
-derived term by term from the expansion of $\mathrm{Tr}\,H^6$.
+$v\to w\to v$ into the neighbouring block. Other corners ($v_j$, $j\ge2$) lie on no cycle with two
+designated edges, which is why a corner of the graph at a position $j\ge2$ does not change the weights.
+The polynomials have been verified exactly but not derived term by term from the expansion of
+$\mathrm{Tr}\,H^6$.
 
 Tests: `tests/test_sg_simplex_h6_type_rule.py`, `tests/test_sg_simplex_h6_corner_model.py`.
