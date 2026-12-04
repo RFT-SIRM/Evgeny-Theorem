@@ -40,14 +40,25 @@ the block law this is the extra weight $-12$ of $W^{(0)}_{01}$ for type L, indep
 For a block at position 0 or 1 there is no such cycle, because its corner 0 (resp. 1) is a corner
 of the parent. The other types have $c_6=0$.
 
-## The corner degrees
+## The glued corners
 
-The remaining differences between the types are the corrections for a glued corner 0 or 1 given
-in `docs/SG3D_H6_BLOCK_LAW.md`. They enter through the degrees of $v_0$ and $v_1$, which appear as
-weights in the terms $\mathrm{Tr}(D^aA^b)$ of the expansion of $\mathrm{Tr}\,H^6$ for the cycles through these
-corners. The corners $v_j$, $j\ge2$, lie on no cycle with two designated edges, which is why a corner
-of the graph at a position $j\ge2$ does not change the weights. The formulas for the corrections were
-fitted and verified exactly (see the block law); they have not been derived term by term from the
-expansion.
+Gluing the corner 0 or the corner 1 of a block to a neighbouring block changes the weights of the block
+law by the corrections of `docs/SG3D_H6_BLOCK_LAW.md`. These corrections are exactly the effect of the
+closed neighbourhood of the corner: attach to the corner $d$ pendant vertices, each joined by an edge with
+the identity connection and carrying the degree $2d$ of a vertex of the neighbouring block, so that the
+corner itself has degree $2d$. The isolated block with pendant vertices at the glued corners has the
+weights of the types E0 (corner 1 glued), E1 (corner 0 glued) and G (both glued), and with no pendant
+vertex those of the type I.
+`computational/sg_simplex_h6_corner_model.py` checks this identity exactly (rational arithmetic, 13 angle
+nodes, non-orthogonal rational axes) for $d=2,3,4$ and all four types, and for $d=5$ and the types I, E0, G.
 
-Tests: `tests/test_sg_simplex_h6_type_rule.py`.
+Part of the correction comes from the degree of the corner in $D$ alone (changing only the diagonal entry
+from $d$ to $2d$ reproduces the corrections to $W^{(0)}_{ij}$, $W^{(1)}$ and $W^{(3)}$ and all but $12d$ of
+the correction to $W^{(0)}_{0j}$, $W^{(0)}_{1j}$); the remaining $12d$ comes from the excursions
+$v\to w\to v$ into the neighbouring block, whose number is the number of its neighbours $d$. Other corners
+($v_j$, $j\ge2$) lie on no cycle with two designated edges, which is why a corner of the graph at a position
+$j\ge2$ does not change the weights. The polynomials in $d$ of the block law are therefore the values at
+$(p,q)=(d,2d)$ of the weights of the block with $p$ pendant vertices of degree $q$; they have not been
+derived term by term from the expansion of $\mathrm{Tr}\,H^6$.
+
+Tests: `tests/test_sg_simplex_h6_type_rule.py`, `tests/test_sg_simplex_h6_corner_model.py`.
