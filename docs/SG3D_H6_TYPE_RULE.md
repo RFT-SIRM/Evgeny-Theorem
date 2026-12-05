@@ -65,6 +65,27 @@ $d=2,\dots,5$ and for leaf degrees 1 and 5. The independence of the leaf degree 
 excursion into a pendant neighbour that carries a factor $D$ there uses 3 of the 6 factors, and the
 remaining 3 can only close a triangle or a backtrack, which carry no defect.
 
+### Why the weights are polynomial of degree two in $p$ and independent of the degree
+
+The $p$ pendant neighbours of a corner $v$ can be lumped. Let $s=(e_{w_1}+\dots+e_{w_p})/\sqrt p$. The
+$p-1$ vectors of the leaf space orthogonal to $s$ are eigenvectors of $H$ with eigenvalue $q$, the degree of
+a neighbour, and $H$ acts on the rest as the block with one extra vertex $s$, diagonal entry $q$ and
+coupling $\sqrt p$ to $v$. Then $\mathrm{Tr}\,H^6=\mathrm{Tr}\,H_{\mathrm{lumped}}^6+2(p-1)q^6$, and the second term does
+not depend on the rotations, so it cancels in the defect. The defect therefore depends on $p$ only through
+the lumped model, which is defined for every real $p\ge0$. A contribution to $\Delta_6$ needs a closed walk
+with at least four $A$-steps carrying two designated edges, so of the six factors of $H^6$ at most two remain
+for the neighbour: one excursion $v\to s\to v$, or two factors $D_v=d+p$. An excursion with a factor $D$ at
+$s$ would use three factors and leave only a triangle or a backtrack, which carry no defect; hence there is no
+dependence on $q$, and the dependence on $p$ has degree at most two (two factors $D_v$ or one excursion).
+`computational/sg_simplex_h6_lumped_leaves.py` checks numerically that the lumped model reproduces the weights above for
+non-integer $p$ and for several values of $q$ (differences below $10^{-8}$).
+
+The coefficient of $p_0^2$ in $W^{(0)}_{0j}$ comes from the 4-cycles $v_0\to m_{01}\to m_{1j}\to m_{0j}\to v_0$ with two
+factors $D_{v_0}$: such a cycle carries the designated edges of the cells 0 and $j$ in opposite directions, its
+holonomy gives $\delta\,\mathrm{Re}\,\mathrm{Tr}\,W=-2s^2(1-n_0\cdot n_j)$, and the words with two factors $D$ at $v_0$ and four
+$A$-factors along it number 12 (6 starting positions, 2 directions). This gives $-24s^2(1-n_0\cdot n_j)=2s^2\cdot12\,(n_0\cdot n_j-1)$,
+the coefficient 12 of $p_0^2$. The coefficient for $p_1^2$ in $W^{(0)}_{1j}$ is obtained in the same way from the cycles through $v_1$.
+
 Part of the correction comes from the degree of the corner in $D$ alone (changing only the diagonal entry
 from $d$ to $2d$ reproduces the corrections to $W^{(0)}_{ij}$, $W^{(1)}$ and $W^{(3)}$ and all but $12d$ of
 the correction to $W^{(0)}_{0j}$, $W^{(0)}_{1j}$); the remaining $12d$ comes from the excursions
@@ -73,4 +94,4 @@ designated edges, which is why a corner of the graph at a position $j\ge2$ does 
 The polynomials have been verified exactly but not derived term by term from the expansion of
 $\mathrm{Tr}\,H^6$.
 
-Tests: `tests/test_sg_simplex_h6_type_rule.py`, `tests/test_sg_simplex_h6_corner_model.py`.
+Tests: `tests/test_sg_simplex_h6_type_rule.py`, `tests/test_sg_simplex_h6_corner_model.py`, `tests/test_sg_simplex_h6_lumped_leaves.py`.
