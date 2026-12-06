@@ -188,6 +188,8 @@ These two finite identities are exact symbolic certificates, checked by `tests/t
 | Sierpiński simplex graphs $SG_d(m)$, any dimension $d$ | **Python module with exact tests** | `sg_simplex_graph.py`: $d=2$ reproduces `sg_graph.py` index for index at $m=1,\dots,6$; vertex, edge and cell counts checked for $d=1,\dots,4$. |
 | $SU(2)$ operator on $SG_d(m)$: fourth moment | **Exact finite certificates; written proof** | One flux edge per cell: $\Delta_4=-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}\sin^2(\theta/2)$ for the axes $X,Y,Z$ by cell index modulo 3, and for arbitrary unit axes a sum of $1-n_i\cdot n_j$ over the pairs of cells of each level-one block (`docs/SG3D_H4_DEFECT.md`). Exact identities at nine rational angle nodes for $d=2,\dots,9$ on several levels; the proof for all $d$ and $m$ is written out in `docs/SG_SIMPLEX_H4_PROOF.md`. |
 | $SU(2)$ operator on $SG_d(m)$: sixth moment | **Exact finite certificates** | $\Delta_6=2a_0s^2+4a_1cs^2-4b_3s^3$ with integer coefficients that are affine in $(d+1)^m$ for $m\ge2$; for arbitrary axes a sum over level-one blocks whose weights depend on the block type and are polynomial in $d$ (`docs/SG3D_H6_DEFECT.md`, `docs/SG3D_H6_BLOCK_LAW.md`). Exact checks for $d=2,\dots,6$, up to $m=5$ for $d=2$ and $m=3$ for $d=3,4$. |
+| $SU(2)$ operator on $SG_d(m)$: all edges rotated, level one | **Exact finite certificates** | For arbitrary unit axes, $\Delta_4=\sum_k a_k\cos k\varphi+\sum_k b_k\sin k\varphi$, where $a_k$ has degree at most 2 in the Gram entries $n_i\cdot n_j$ and $b_k$ is linear in the determinants $\det(n_i,n_j,n_l)$, with integer coefficients (`docs/SG3D_H4_DEFECT.md`). Exact identities at nine rational angle nodes for $d=2,3$ and several axis assignments. |
+| Sixth-moment block law: type rule, glued corners, no cross-block terms | **Exact finite certificates; written arguments** | The type of a level-one block is determined by the degrees of its corners 0 and 1 and by the 6-cycles through the path $v_0m_{01}v_1$ that leave the block. The weights are polynomials in $d$ and in the numbers $p_0,p_1$ of outside neighbours of the two corners, independent of the degrees of these neighbours, checked exactly for $d=2,\dots,5$. The closed 6-walks that meet two blocks are enumerated to show that no term couples different blocks (`docs/SG3D_H6_TYPE_RULE.md`, `docs/SG3D_H6_NO_CROSS_BLOCK.md`). |
 | Simplex graph counts, axis pairs, holonomy trace | **Lean-kernel modules** | `SimplexCounts.lean` and `SimplexAxisPairs.lean` (core library): cell, edge and vertex counts, and the position independence of the number of cell pairs with different axes. `SimplexAxisTrace.lean`: $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2(\theta/2)+2\sin^2(\theta/2)\,n\cdot m$ for real axes. |
 
 A finite exact certificate, a numerical regression, and a Lean-kernel theorem are not interchangeable. The documentation preserves these proof boundaries explicitly.
@@ -241,11 +243,16 @@ Evgeny-Theorem/
 │   ├── p6_level3_orientation_certificate.py
 │   ├── p8_base_certificate.py
 │   ├── sg_simplex_cycle_inventory.py
+│   ├── sg_simplex_h4_all_edges_level_one.py
 │   ├── sg_simplex_h4_cycle_expansion.py
 │   ├── sg_simplex_h4_exact_certificate.py
 │   ├── sg_simplex_h4_general_axes.py
 │   ├── sg_simplex_h6_block_law.py
+│   ├── sg_simplex_h6_corner_model.py
 │   ├── sg_simplex_h6_exact_certificate.py
+│   ├── sg_simplex_h6_lumped_leaves.py
+│   ├── sg_simplex_h6_no_cross_block.py
+│   ├── sg_simplex_h6_type_rule.py
 │   ├── trace_word_counts.py
 │   ├── trace_word_inventory_p6_p8_p10.json
 │   └── trace_word_reduction_ledger_p6_p8_p10.json
@@ -266,6 +273,8 @@ Evgeny-Theorem/
 │   ├── SG3D_H4_DEFECT.md
 │   ├── SG3D_H6_BLOCK_LAW.md
 │   ├── SG3D_H6_DEFECT.md
+│   ├── SG3D_H6_NO_CROSS_BLOCK.md
+│   ├── SG3D_H6_TYPE_RULE.md
 │   ├── SG_SIMPLEX_H4_PROOF.md
 │   ├── SPLIT_AUTOMATON.md
 │   └── index.html
@@ -387,11 +396,16 @@ Evgeny-Theorem/
 │   ├── test_sg_simplex_block_structure.py
 │   ├── test_sg_simplex_cycle_inventory.py
 │   ├── test_sg_simplex_graph.py
+│   ├── test_sg_simplex_h4_all_edges_level_one.py
 │   ├── test_sg_simplex_h4_cycle_expansion.py
 │   ├── test_sg_simplex_h4_exact_certificate.py
 │   ├── test_sg_simplex_h4_general_axes.py
 │   ├── test_sg_simplex_h6_block_law.py
+│   ├── test_sg_simplex_h6_corner_model.py
 │   ├── test_sg_simplex_h6_exact_certificate.py
+│   ├── test_sg_simplex_h6_lumped_leaves.py
+│   ├── test_sg_simplex_h6_no_cross_block.py
+│   ├── test_sg_simplex_h6_type_rule.py
 │   ├── test_split_automaton.py
 │   ├── test_theta.py
 │   └── test_trace_word_counts.py
@@ -412,6 +426,8 @@ Evgeny-Theorem/
 | [docs/SG_SIMPLEX_H4_PROOF.md](docs/SG_SIMPLEX_H4_PROOF.md) | Proof of the one-flux-edge fourth-moment formula for all $d$ and $m$. |
 | [docs/SG3D_H6_DEFECT.md](docs/SG3D_H6_DEFECT.md) | Sixth-moment defect on simplex graphs: closed form and integer tables. |
 | [docs/SG3D_H6_BLOCK_LAW.md](docs/SG3D_H6_BLOCK_LAW.md) | Block law for the sixth-moment defect with arbitrary axes and weights as polynomials in $d$. |
+| [docs/SG3D_H6_TYPE_RULE.md](docs/SG3D_H6_TYPE_RULE.md) | Where the block types of the sixth-moment law come from, glued corners as outside neighbours, weights as polynomials in $p_0,p_1$, and the lumped-neighbour explanation. |
+| [docs/SG3D_H6_NO_CROSS_BLOCK.md](docs/SG3D_H6_NO_CROSS_BLOCK.md) | Why the sixth-moment defect has no terms coupling different blocks. |
 | [formalization/README.md](formalization/README.md) | Lean theorem, proof architecture, build command, and module map. |
 | [formalization/HIGHER_MOMENT_RESEARCH_LOG.md](formalization/HIGHER_MOMENT_RESEARCH_LOG.md) | Chronological higher-moment research journal. |
 | [formalization/PROOF_WORK_LOG.md](formalization/PROOF_WORK_LOG.md) | Chronological Lean proof-development journal. |
