@@ -18,6 +18,7 @@ import EvgenyTheorem.SimplexAxisTrace
 import EvgenyTheorem.H4Decomposition
 import EvgenyTheorem.H4BlockTraces
 import EvgenyTheorem.H4Walks
+import EvgenyTheorem.H4Defect
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation

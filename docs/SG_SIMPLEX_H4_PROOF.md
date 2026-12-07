@@ -117,12 +117,16 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Four pieces are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
+  Facts 1–3 as theorems about it. Seven files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
   `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
   (Section 5: the number of pairs of cells with different axes does not depend on the
   position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
   have different axes, `first_two_axes_differ`).
-  `H4Decomposition.lean` (Mathlib, pending CI) proves the algebra of Section 1: for diagonal $D$ and $A$
+  `H4Decomposition.lean` (Mathlib, built by CI) proves the algebra of Section 1: for diagonal $D$ and $A$
   with zero diagonal, $\mathrm{Tr}(D-A)^4=\sum d_i^4+4\mathrm{Tr}(D^2A^2)+2\mathrm{Tr}(DADA)
   -4\mathrm{Tr}(DA^3)+\mathrm{Tr}A^4$ (`trace_sub_pow4_diagonal`), with the two middle terms as sums over the
-  entries of $A$ (`trace_sub_pow4_diagonal_sums`). The reduction to cycles is not yet in Lean.
+  entries of $A$ (`trace_sub_pow4_diagonal_sums`). `H4BlockTraces.lean` and `H4Walks.lean` write the middle traces, $\mathrm{Tr}(DA^3)$ and $\mathrm{Tr}A^4$ for
+  block matrices as sums over closed walks, and evaluate the walks that backtrack (holonomy $\mathrm{adj}\cdot I$).
+  `H4Defect.lean` combines them: for two families of unitary edge blocks with the same adjacency, $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4$
+  is $-4$ times a sum over triangle walks plus a sum over non-degenerate 4-walks (`trace_defect_H4`). What is not yet in
+  Lean is the graph-specific part: that these walks are the triangles and simple 4-cycles of $SG_d(m)$ and the block structure of Sections 2–3.
