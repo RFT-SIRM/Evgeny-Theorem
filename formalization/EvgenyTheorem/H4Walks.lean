@@ -45,7 +45,7 @@ theorem trace_blockDiag_mul_cube (d : V → ℂ) (U : V → V → Matrix c c ℂ
   rw [blockDiag_mul_blockOp, blockOp_mul, blockOp_mul, trace_blockOp]
   refine Finset.sum_congr rfl (fun x _ => ?_)
   simp only [Finset.sum_mul, Matrix.trace_sum, smul_mul_assoc, Matrix.trace_smul,
-    smul_eq_mul, Finset.mul_sum]
+    smul_eq_mul]
 
 /-- `Tr A⁴ = Σ_{x,w,z,y} Tr (U x y * U y z * U z w * U w x)`. -/
 theorem trace_blockOp_pow_four (U : V → V → Matrix c c ℂ) :
@@ -62,7 +62,10 @@ theorem holonomy4_backtrack_first (U : V → V → Matrix c c ℂ) (adj : V → 
   have h : U x y * U y x * U x w * U w x = (U x y * U y x) * (U x w * U w x) := by
     simp only [Matrix.mul_assoc]
   rw [h, hU x y, hU x w]
-  simp [smul_smul]
+  first
+    | (rw [smul_mul_assoc, Matrix.one_mul, smul_smul]; done)
+    | (simp [smul_smul]; done)
+    | (simp [smul_smul, mul_comm]; done)
 
 /-- Holonomy of a walk `x → y → z → y → x` that backtracks at the third vertex. -/
 theorem holonomy4_backtrack_second (U : V → V → Matrix c c ℂ) (adj : V → V → ℂ)
