@@ -15,6 +15,7 @@ import EvgenyTheorem.GeneralAxesMultiedge
 import EvgenyTheorem.SimplexCounts
 import EvgenyTheorem.SimplexAxisPairs
 import EvgenyTheorem.SimplexAxisTrace
+import EvgenyTheorem.H4Decomposition
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
