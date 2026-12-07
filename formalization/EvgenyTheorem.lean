@@ -19,6 +19,7 @@ import EvgenyTheorem.H4Decomposition
 import EvgenyTheorem.H4BlockTraces
 import EvgenyTheorem.H4Walks
 import EvgenyTheorem.H4Defect
+import EvgenyTheorem.H4Model
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
