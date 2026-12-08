@@ -24,6 +24,7 @@ import EvgenyTheorem.H4Triangles
 import EvgenyTheorem.H4FourWalks
 import EvgenyTheorem.H4Rotations
 import EvgenyTheorem.SimplexBlock
+import EvgenyTheorem.SimplexBlockCells
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
