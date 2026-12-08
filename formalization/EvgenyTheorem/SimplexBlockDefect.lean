@@ -23,6 +23,21 @@ open Matrix
 
 variable {n : Nat}
 
+/-- Four nested sums of a sum of two summands. -/
+theorem sum4_add {α : Type*} [Fintype α] (T U : α → α → α → α → ℂ) :
+    ∑ x, ∑ w, ∑ z, ∑ y, (T x y z w + U x y z w) =
+      ∑ x, ∑ w, ∑ z, ∑ y, T x y z w + ∑ x, ∑ w, ∑ z, ∑ y, U x y z w := by
+  first
+    | (rw [← Finset.sum_add_distrib]
+       refine Finset.sum_congr rfl (fun x _ => ?_)
+       rw [← Finset.sum_add_distrib]
+       refine Finset.sum_congr rfl (fun w _ => ?_)
+       rw [← Finset.sum_add_distrib]
+       refine Finset.sum_congr rfl (fun z _ => ?_)
+       rw [← Finset.sum_add_distrib])
+    | (simp only [Finset.sum_add_distrib]; done)
+    | (simp [Finset.sum_add_distrib]; done)
+
 /-- The axis of an edge of the block: the axis of its cell. -/
 def blockAx (cellAx : Nat → RealAxis3) (p q : V n) : RealAxis3 := cellAx (cellIdx p q)
 
@@ -130,8 +145,9 @@ theorem trace_defect_block (hn : 2 ≤ n) (d : V n → ℂ) (cellAx : Nat → Re
           Finset.sum_congr rfl (fun z _ => Finset.sum_congr rfl (fun y _ =>
             split_term (blockVal cellAx θ) x y z w))))
     _ = ∑ x, ∑ w, ∑ z, ∑ y, blockU cellAx θ x y z w +
-          ∑ x, ∑ w, ∑ z, ∑ y, blockU cellAx θ y z w x := by
-        simp only [Finset.sum_add_distrib]
+          ∑ x, ∑ w, ∑ z, ∑ y, blockU cellAx θ y z w x :=
+        sum4_add (fun x y z w => blockU cellAx θ x y z w)
+          (fun x y z w => blockU cellAx θ y z w x)
     _ = ∑ x, ∑ y, ∑ z, ∑ w, blockU cellAx θ x y z w +
           ∑ y, ∑ z, ∑ w, ∑ x, blockU cellAx θ y z w x := by
         rw [sum4_xwzy_to_xyzw (blockU cellAx θ), sum4_xwzy_to_yzwx (blockU cellAx θ)]
