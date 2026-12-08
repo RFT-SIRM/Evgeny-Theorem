@@ -117,7 +117,7 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Twelve files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
+  Facts 1–3 as theorems about it. Fifteen files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
   `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
   (Section 5: the number of pairs of cells with different axes does not depend on the
   position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
@@ -133,5 +133,7 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
   designated edges, and opposite designated edges of a 4-walk are traversed one along and one against their direction, then
   $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4$ is the sum over such 4-walks of $-2\sin^2\varphi\,(1-n\cdot m)$ (`trace_defect_H4_rotations`).
   `SimplexBlock.lean` (core library only) defines one block for every $d$ and proves exactly these three conditions (`htri`, `hq`, `horient`),
-  that is Section 3. What is not yet in Lean: the count of closed walks per pair of cells (the factor 8, giving the case $m=1$), and
-  for $m\ge2$ the global graph with Facts 1–2 and Section 2.
+  that is Section 3. `SimplexBlockCells.lean` (core library) gives the traversals of the cell edges and the closing table, `SimplexBlockCount.lean`
+  turns the sum over closed walks into $2\sum_{i\ne j,\{i,j\}\ne\{0,1\}}$, and `SimplexBlockDefect.lean` combines everything: for one block ($m=1$),
+  $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=4\sum_{i\ne j,\{i,j\}\ne\{0,1\}}(-2\sin^2\varphi)(1-n_i\cdot n_j)$ (`trace_defect_block`). What is not yet in Lean:
+  for $m\ge2$ the global graph with Facts 1–2 and Section 2, and the sum over blocks.
