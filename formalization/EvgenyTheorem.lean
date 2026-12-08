@@ -21,6 +21,7 @@ import EvgenyTheorem.H4Walks
 import EvgenyTheorem.H4Defect
 import EvgenyTheorem.H4Model
 import EvgenyTheorem.H4Triangles
+import EvgenyTheorem.H4FourWalks
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
