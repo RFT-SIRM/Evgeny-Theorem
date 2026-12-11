@@ -32,6 +32,7 @@ import EvgenyTheorem.SimplexDecompPhi
 import EvgenyTheorem.SimplexDecompSum
 import EvgenyTheorem.SimplexDecompDefect
 import EvgenyTheorem.SimplexCoords
+import EvgenyTheorem.SimplexGlobal
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
