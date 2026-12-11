@@ -14,8 +14,8 @@ Pipeline (all under `formalization/EvgenyTheorem/`, see `docs/SG_SIMPLEX_H4_PROO
 
 Remaining:
 
-* Existence of the axis function `ax` with `hax` (choice; uniqueness of the block of a designated
-  edge follows from `same_block_of_edge`), so that `trace_defect_sg` is not vacuous.
+* Done: `SimplexAxes.lean` (`exists_ax`, `trace_defect_sg_exists`): the axis function exists, so
+  `trace_defect_sg` is not vacuous.
 * Axes `X, Y, Z` by global cell index `c = (d+1) b + i` (`c % 3`), so that `n_i . n_j` is `1` for
   equal and `0` for different axes; then `pairSum` is `-2 sin^2 (theta/2)` times the number of
   ordered pairs with different axes (`SimplexAxisPairs.lean` gives it independent of the block).
