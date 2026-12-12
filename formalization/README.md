@@ -84,3 +84,18 @@ Other supporting material:
 - `src/` — Python graph, SU(2), operator, and moment implementations.
 
 Do not make `formalization/` a separate Git repository and do not create a nested `.git` directory.
+
+## The simplex development: final state
+
+The fourth-moment theorem for the Sierpiński simplices $SG_d(m)$ is formalized end to end in `EvgenyTheorem/`. The main statements are `trace_defect_sg_xyz` (the formula $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ for the axes $X,Y,Z$ by cell index) and `trace_defect_sg_ne_zero` (it does not vanish for $d\geq2$ and $\sin(\theta/2)\neq0$), both in `SimplexArithmetic.lean`.
+
+| Layer | Modules |
+|---|---|
+| Algebra of the fourth trace | `H4Decomposition`, `H4BlockTraces`, `H4Walks`, `H4Defect` |
+| Rotated edges | `H4Model`, `H4Triangles`, `H4FourWalks`, `H4Rotations` |
+| One block (core library only: `SimplexBlock`, `SimplexBlockCells`) | `SimplexBlock`, `SimplexBlockCells`, `SimplexBlockCount`, `SimplexBlockDefect` |
+| Gluing (core library only: `SimplexDecomp`, `SimplexDecompPhi`) | `SimplexDecomp`, `SimplexDecompPhi`, `SimplexDecompSum`, `SimplexDecompDefect` |
+| The graph $SG_d(m)$ (core library only: `SimplexCoords`) | `SimplexCoords`, `SimplexGlobal`, `SimplexAxes` |
+| Final count | `SimplexArithmetic` |
+
+Proof boundary: the Lean model of $SG_d(m)$ is checked against the Python builder by `tests/test_simplex_coords.py`, and the identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}-1)$ by `tests/test_pair_count_identity.py`; neither is a Lean theorem. See [../README.md](../README.md), section 2b.
