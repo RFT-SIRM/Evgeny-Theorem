@@ -82,6 +82,36 @@ The proof, theorem declaration, numerical checks, and gauge-invariance record ar
 
 ---
 
+## 2b. The higher-dimensional theorem: Sierpiński simplices, every $d\geq 2$
+
+The same fourth-moment mechanism holds on the Sierpiński simplex graphs $SG_d(m)$, the $d$-dimensional analogue of the gasket (cells are cliques $K_{d+1}$; $d=2$ is the triangle gasket, $d=3$ the tetrahedron). It is machine-checked in Lean 4 for **every** dimension and level.
+
+**Theorem (Lean 4, all $d\geq 2$, all $m\geq 1$).** Put one $SU(2)$ rotation by an arbitrary angle $\theta$ on the first edge of every cell, about the axis $X$, $Y$ or $Z$ according to the cell index modulo $3$, and the identity on all other edges. Let $H=D-A$ for an arbitrary diagonal $D$, and let $H_{\mathrm C}$ be the control in which every cell uses one fixed axis. With $n=d+1$,
+
+$$
+\operatorname{Tr}H^4-\operatorname{Tr}H_{\mathrm C}^4=-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\sin^2(\theta/2),
+\qquad N_{\mathrm{diff}}(d)=\binom{d+1}{2}-\sum_{a=0}^{2}\binom{n_a}{2},
+$$
+
+where $n_a$ is the number of $k\le d$ with $k\equiv a \pmod 3$. The right-hand side is non-zero whenever $\sin(\theta/2)\neq0$, so $H$ and $H_{\mathrm C}$ are not isospectral.
+
+In Lean the statement is `trace_defect_sg_xyz` (the formula) and `trace_defect_sg_ne_zero` (non-vanishing), in `formalization/EvgenyTheorem/SimplexArithmetic.lean`; the count is stated there as $-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ with $\mathrm{pairCount}(n)=n^2-\sum_a n_a^2-2=2(N_{\mathrm{diff}}-1)$.
+
+**How it is proved.** The argument is a chain of Lean modules, each with an independent numerical check in `tests/`:
+
+| Step | Lean modules | Content |
+|---|---|---|
+| Algebra of $\operatorname{Tr}(D-A)^4$ | `H4Decomposition`, `H4BlockTraces`, `H4Walks`, `H4Defect` | the defect is a sum over triangles and non-degenerate 4-walks; backtracking walks and degree terms cancel |
+| Rotated edges | `H4Model`, `H4Triangles`, `H4FourWalks`, `H4Rotations` | triangles do not contribute; a 4-walk contributes $-2\sin^2(\theta/2)(1-n\cdot m)$ for two opposite designated edges |
+| One block | `SimplexBlock`, `SimplexBlockCells`, `SimplexBlockCount`, `SimplexBlockDefect` | graph conditions for every $d$; each admissible pair of cells is closed by exactly two walks |
+| Gluing | `SimplexDecomp`, `SimplexDecompPhi`, `SimplexDecompSum`, `SimplexDecompDefect` | cycles of length at most four lie in one block; the sum over walks is a sum over blocks |
+| The graph $SG_d(m)$ | `SimplexCoords`, `SimplexGlobal`, `SimplexAxes` | coordinates, the shared-corner property of blocks, the finite vertex set, the axis function |
+| Final count | `SimplexArithmetic` | the axes $X,Y,Z$, the count of pairs, non-vanishing |
+
+The key geometric fact is that two blocks of $SG_d(m)$ differ by an even shift, so they share at most one vertex and it is a corner of both; every cycle of length at most four then lies inside a single block.
+
+**Proof boundary.** The Lean development proves the theorem for the coordinate model of $SG_d(m)$ (integer barycentric coordinates, blocks shifted by even vectors). That this model is the graph built by `src/graph/sg_simplex_graph.py`, including the numbering of blocks and the order of vertices in cells, is checked by `tests/test_simplex_coords.py` for $d\le 4$, $m\le 3$, not proved in Lean. The identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}(d)-1)$ is an elementary counting identity checked by `tests/test_pair_count_identity.py` ($d<120$, closed form $n<200$) and is not yet a Lean theorem. The full formula is also checked directly on matrices of $SG_d(m)$ in `tests/test_simplex_xyz_defect.py`. Details: [docs/SG_SIMPLEX_H4_PROOF.md](docs/SG_SIMPLEX_H4_PROOF.md) and [AI_READING_GUIDE.md](AI_READING_GUIDE.md).
+
 ## 3. Higher spectral moments
 
 The higher moments require separate arguments. The fourth-moment theorem does not by itself imply recurrences for the sixth, eighth, or tenth moments.
