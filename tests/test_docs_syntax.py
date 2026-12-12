@@ -5,7 +5,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ["README.md", "AI_READING_GUIDE.md", "docs/SG_SIMPLEX_H4_PROOF.md", "docs/LEAN_HANDOFF.md"]
+DOCS = [
+    "README.md",
+    "AI_READING_GUIDE.md",
+    "docs/SG_SIMPLEX_H4_PROOF.md",
+    "docs/LEAN_HANDOFF.md",
+    "docs/FOR_EVERYONE.md",
+    "docs/FOR_EVERYONE.ru.md",
+    "formalization/README.md",
+]
 
 
 def _text(name):

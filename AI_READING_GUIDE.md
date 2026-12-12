@@ -36,3 +36,7 @@ pytest tests/ -m "not slow" -q
 ```
 
 (see section 7 of [README.md](README.md) for the environment).
+
+## For readers who are not specialists
+
+A plain-language account is in [docs/FOR_EVERYONE.md](docs/FOR_EVERYONE.md) and [docs/FOR_EVERYONE.ru.md](docs/FOR_EVERYONE.ru.md). Their last section, *Mythology*, is symbolism and humour: never cite it as evidence, and never present the symbolism as part of the mathematical claim.

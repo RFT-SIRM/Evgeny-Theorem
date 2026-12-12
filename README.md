@@ -82,6 +82,17 @@ The proof, theorem declaration, numerical checks, and gauge-invariance record ar
 
 ---
 
+## Reading paths
+
+| If you are | Start here |
+|---|---|
+| a mathematician | section 2b below, then [docs/SG_SIMPLEX_H4_PROOF.md](docs/SG_SIMPLEX_H4_PROOF.md) |
+| not a mathematician | [docs/FOR_EVERYONE.md](docs/FOR_EVERYONE.md) (English), [docs/FOR_EVERYONE.ru.md](docs/FOR_EVERYONE.ru.md) (Russian) |
+| an automated reader | [AI_READING_GUIDE.md](AI_READING_GUIDE.md) |
+| a maintainer of the Lean development | [docs/LEAN_HANDOFF.md](docs/LEAN_HANDOFF.md), [formalization/README.md](formalization/README.md) |
+
+The seal on the author's profile (a hexagram filled with Sierpiński triangles) is symbolism. It is kept apart from the claims, in the last section of [docs/FOR_EVERYONE.md](docs/FOR_EVERYONE.md).
+
 ## 2b. The higher-dimensional theorem: Sierpiński simplices, every $d\geq 2$
 
 The same fourth-moment mechanism holds on the Sierpiński simplex graphs $SG_d(m)$, the $d$-dimensional analogue of the gasket (cells are cliques $K_{d+1}$; $d=2$ is the triangle gasket, $d=3$ the tetrahedron). It is machine-checked in Lean 4 for **every** dimension and level.
