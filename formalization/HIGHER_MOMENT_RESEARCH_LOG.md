@@ -21,8 +21,8 @@ For a fixed angle $\theta$ and an even moment $p$, define the trace defect and i
 
 $$
 \Delta_m^{(p)}(\theta)
-= \operatorname{Tr}\!\left(H_C(m,\theta)^p\right)
-- \operatorname{Tr}\!\left(H_{C'}(m,\theta)^p\right),
+= \mathrm{Tr}\!\left(H_C(m,\theta)^p\right)
+- \mathrm{Tr}\!\left(H_{C'}(m,\theta)^p\right),
 \qquad
 R_m^{(p)}(\theta)
 = \Delta_m^{(p)}(\theta)-3\Delta_{m-1}^{(p)}(\theta).
@@ -53,7 +53,7 @@ For the three target moments, this gives:
 | 8 | 256 | 255 | 36 | 35 |
 | 10 | 1024 | 1023 | 108 | 107 |
 
-These are **combinatorial counts only**. Necklace classes are not yet a trace identity: cyclic trace equivalence, matrix constraints, vanishing terms, and multiplicities must be handled explicitly. In particular, the class with exactly one $N$ is represented by $\operatorname{Tr}(K^pN)$ after cyclic rotation and vanishes if $K^p$ is block diagonal across the paired copy classes, as in the existing `trace_BD_N` lemma.
+These are **combinatorial counts only**. Necklace classes are not yet a trace identity: cyclic trace equivalence, matrix constraints, vanishing terms, and multiplicities must be handled explicitly. In particular, the class with exactly one $N$ is represented by $\mathrm{Tr}(K^pN)$ after cyclic rotation and vanishes if $K^p$ is block diagonal across the paired copy classes, as in the existing `trace_BD_N` lemma.
 
 A related but different enumeration describes cyclic compositions: for $r$ occurrences of $N$, it groups positive gap lengths $(a_1,\ldots,a_r)$ with sum $p$, modulo cyclic rotation. These composition counts must not be conflated with binary-necklace counts, and neither count alone supplies the coefficients of the final trace formula.
 
@@ -1712,11 +1712,11 @@ now pass Lean CI (commit `d0689e0`). The next identity should be proved with
 the support condition kept explicit, rather than inferred from diagonality
 alone.
 
-Let (D=\operatorname{diag}(d)), where (d_x=0) off (g), and assume
+Let (D=\mathrm{diag}(d)), where (d_x=0) off (g), and assume
 (K_{xy}=0) whenever (x,y\in g) and (x\ne y). Then the trace expansion
 is
 [
-\operatorname{Tr}(KDKDKD)
+\mathrm{Tr}(KDKDKD)
 =\sum_{x,y,z}K_{xy}d_yK_{yz}d_zK_{zx}d_x.
 ]
 A nonzero term forces (x,y,z\in g) by the three diagonal weights. The
@@ -1740,13 +1740,13 @@ Lean CI (commit `b4bc08a`). Its conclusion is only
 `Tr(K D K D K D) = Tr((K D)^3)`; this is a reassociation identity and does
 not evaluate the trace.
 
-For the next reduction, let (D=\operatorname{diag}(d)), with (d_x=0)
+For the next reduction, let (D=\mathrm{diag}(d)), with (d_x=0)
 outside the glued locus (g), and assume (K_{xy}=0) for distinct (x,y)
 both in (g). The already formalized sandwich statement says
 (A=DKD) is diagonal. By cyclicity and associativity,
 [
-\operatorname{Tr}(KDKDKD)=\operatorname{Tr}(K(DKD)KD)
-=\operatorname{Tr}(KAKD).
+\mathrm{Tr}(KDKDKD)=\mathrm{Tr}(K(DKD)KD)
+=\mathrm{Tr}(KAKD).
 ]
 Expanding the latter trace gives the two-index kernel
 [
@@ -1774,14 +1774,14 @@ the removed proof without compiling it in the project environment.
 The existing concrete fact is stronger than a mere hope but narrower than
 the desired trace evaluation:
 `sgK_corner_sandwich_eq_diagonal` proves that (A=D K D) is diagonal,
-where (D=\operatorname{diag}(d)) and (d) is supported on the glued locus.
+where (D=\mathrm{diag}(d)) and (d) is supported on the glued locus.
 It does **not** imply that (KD) is diagonal: entries (K_{xy}d_y) with
 (x\notin g, y\in g) are not covered by `sgK_glued_offdiag`.
 
 A safe route for the top trace is the cyclic regrouping
 [
-\operatorname{Tr}(KDKDKD)=\operatorname{Tr}(K(DKD)KD)
-=\operatorname{Tr}(KAKD).
+\mathrm{Tr}(KDKDKD)=\mathrm{Tr}(K(DKD)KD)
+=\mathrm{Tr}(KAKD).
 ]
 Since (A=DKD) is diagonal, expand the trace into a two-index sum:
 [
@@ -1835,7 +1835,7 @@ calculation, and no moment recurrence is claimed.
 The next proof obligation is now stated as a concrete finite-matrix identity, not as an axis-invariance assertion. Let D = diag(d), with d_x = 0 off the glued set g, and assume K_xy = 0 whenever x,y are in g and x != y. The desired intermediate identity is
 
 $$
-\operatorname{Tr}(KDKDKD) = \sum_{x\in g}(K_{xx}d_x)^3.
+\mathrm{Tr}(KDKDKD) = \sum_{x\in g}(K_{xx}d_x)^3.
 $$
 
 The safe factorization is KDKDKD = K(DKD)KD, with associativity understood. The existing lemma diagonal_sandwich_offdiag_zero proves that A = DKD is diagonal, and trace_diagonal_sandwich_eq_sum evaluates its trace. To finish the displayed identity one must still expand Tr(KAKD) into a two-index sum and use support of both A and D to force both indices into g, where the off-diagonal hypothesis on K applies. It is invalid to infer that KD itself is diagonal from the current hypotheses.
@@ -1854,7 +1854,7 @@ and `sgK_glued_offdiag` is used only after both summation indices have been
 shown to lie in that locus. The result is the exact finite-level identity
 
 $$
-\operatorname{Tr}(K N K N K N K N K N K N)
+\mathrm{Tr}(K N K N K N K N K N K N)
 = \sum_{x\in g}
   \left(K_{xx}K_{\sigma(x),\sigma(x)}\right)^3,
 $$
@@ -1979,7 +1979,7 @@ Set \(K_C := \mathrm{sgK}(m,\theta,\mathrm{faceAxis},o)\) and \(K_{C'} := \mathr
     + Σ_x [(a_1,C(x) d_1,C(x))³ - (a_1,C'(x) d_1,C'(x))³].
 
 The r=6 term in the original theorem is the diagonal-sandwich trace
-\(\operatorname{tr}(K D K D K D)\), with \(D_{xx}=d_{1,Q}(x)\) on glued points and zero elsewhere; the final sum shown above is its further diagonal-cube specialization only when the separate hypotheses of \`sg_trace_p6_top_stratum_diagonal_cube\` are available. Thus the paired formula is to be used with the exact theorem/hypotheses actually invoked, not by silently replacing the sandwich trace.
+\(\mathrm{tr}(K D K D K D)\), with \(D_{xx}=d_{1,Q}(x)\) on glued points and zero elsewhere; the final sum shown above is its further diagonal-cube specialization only when the separate hypotheses of \`sg_trace_p6_top_stratum_diagonal_cube\` are available. Thus the paired formula is to be used with the exact theorem/hypotheses actually invoked, not by silently replacing the sandwich trace.
 
 **Correction to the previous draft:** the earlier version incorrectly wrote the r=4 terms as double sums with off-diagonal entries \(K_{xy}K_{yx}\) and \(K_{xy}(K^2)_{yx}\). Those terms do not match the checked Lean theorem's RHS. The corrected expressions above mirror its single-index diagonal products. No cross-configuration cancellation is asserted.
 
@@ -2041,16 +2041,16 @@ A further source audit found that §4bk was too coarse in calling the entire p=6
 
 For every positive p these give
 \[
-\operatorname{tr}(pOpO(m+1)^p)
-=\sum_{w\in\operatorname{orderedWordExpansion}(K,K\,N,p)}
-\operatorname{tr}(w),
+\mathrm{tr}(pOpO(m+1)^p)
+=\sum_{w\in\mathrm{orderedWordExpansion}(K,K\,N,p)}
+\mathrm{tr}(w),
 \]
 preserving word order and multiplicity. The generic algebraic bridge is not the missing theorem. Likewise, \`trace_blockK_pow\` already handles the three-copy trace for any p.
 
 **Precisely narrowed next target:** at p=6, combine the existing ordered-word equality with the already proved word-stratum reductions and the needed odd-stratum zero results, then package the resulting equality as a trace split:
 \[
-\operatorname{tr}(pOpO(m+1)^6)
-=\sum_{c:GCopy}\operatorname{tr}(H_c(m)^6)+\mathcal B_6(m,\mathrm{ax},o).
+\mathrm{tr}(pOpO(m+1)^6)
+=\sum_{c:GCopy}\mathrm{tr}(H_c(m)^6)+\mathcal B_6(m,\mathrm{ax},o).
 \]
 Here \(\mathcal B_6\) is exactly the full even-stratum correction, with its r=6 diagonal-sandwich trace retained. This package must be proved by matching the actual ordered-word list and its cyclic multiplicities—not by assuming cancellation. Afterward instantiate at the two axis choices and subtract; only then can the subcopy defect terms be separated from the difference of boundary corrections.
 
@@ -2738,10 +2738,10 @@ The correction is kept narrowly scoped to this one lemma. Its proof is not consi
 
 For \(m\ge3\), set
 \[
-K_m^{\mathrm{face}}=\operatorname{sgK}(m,\theta,\mathrm{faceAxis},oNum(m+1)),\quad
-K_m^{(2)}=\operatorname{sgK}(m,\theta,(\lambda\_,2),oNum(m+1)),
+K_m^{\mathrm{face}}=\mathrm{sgK}(m,\theta,\mathrm{faceAxis},oNum(m+1)),\quad
+K_m^{(2)}=\mathrm{sgK}(m,\theta,(\lambda\_,2),oNum(m+1)),
 \]
-and write \(R_m=\operatorname{glueRHS6}(m,K_m^{\mathrm{face}})-\operatorname{glueRHS6}(m,K_m^{(2)})\).
+and write \(R_m=\mathrm{glueRHS6}(m,K_m^{\mathrm{face}})-\mathrm{glueRHS6}(m,K_m^{(2)})\).
 The compiled theorem defectO6_succ_num_level3 gives
 \[
 D_{m+1}=3D_m-F_3(\theta)+R_m,\qquad
@@ -3426,7 +3426,7 @@ are the gap entries plus one.
 For a five-N trace, the existing concrete theorem
 `trace_five_N_powers_zero_of_OAnti` has the ordered form
 \[
-\\operatorname{tr}(K^a N K^b N K^c N K^d N K^e N K^f)=0,
+\\mathrm{tr}(K^a N K^b N K^c N K^d N K^e N K^f)=0,
 \]
 under the two explicit corner bounds \(b<2^m\) and \(d<2^m\), together
 with \(m,\theta,ax,o\) and \(OAnti(m+1,o)\). It is not an all-power
@@ -3560,7 +3560,7 @@ The new theorem `sg_trace_p8_ordered_expansion_boundary` combines those
 four vanishing results with the complete 36-class cyclic expansion and the
 even-boundary theorem. Its exact level-local conclusion is
 [
-\operatorname{Tr}((K+KN)^8)=\operatorname{Tr}(K^8)+\mathrm{glueRHS8}(m,K),
+\mathrm{Tr}((K+KN)^8)=\mathrm{Tr}(K^8)+\mathrm{glueRHS8}(m,K),
 ]
 for (m\ge3) under the stated (OAnti(m+1,o)) hypothesis. The kernel
 `glueRHS8` still contains all 19 positive even classes, reduced to their
@@ -3650,8 +3650,8 @@ The new full Lean build remains the required test of this correction.
 
 At the verified parent `16c78a8fb79e49ab60c7c7b99dc447be765ec37e`, the level-local identity
 [
-\operatorname{Tr}((K+KN)^8)
-=\operatorname{Tr}(K^8)+\mathrm{glueRHS8}(m,K)
+\mathrm{Tr}((K+KN)^8)
+=\mathrm{Tr}(K^8)+\mathrm{glueRHS8}(m,K)
 ]
 has a full Lean proof for (m\ge3) under (OAnti(m+1,o)). The actual
 level-lift lemma `pOpO_succ_trace_ordered_words` and the block-diagonal
@@ -3659,8 +3659,8 @@ trace identity `trace_blockK_pow` are both available at arbitrary positive
 degree. The new theorem `pOpO_trace8_glue_final` composes these facts at
 degree eight and yields
 [
-\operatorname{Tr}(pOpO(m+1,\theta,ax,o)^8)
-=\sum_{c\in GCopy}\operatorname{Tr}(Hc(m,\theta,ax,o,c)^8)
+\mathrm{Tr}(pOpO(m+1,\theta,ax,o)^8)
+=\sum_{c\in GCopy}\mathrm{Tr}(Hc(m,\theta,ax,o,c)^8)
 +\mathrm{glueRHS8}(m,sgK(m,\theta,ax,o)).
 ]
 
@@ -3678,8 +3678,8 @@ stabilization question is a separate mathematical obligation.
 For arbitrary axis functions (ax,ax'), define
 [
 D_8(m,\theta,ax,ax',o)
-=\operatorname{Tr}(pOpO(m,\theta,ax,o)^8)
--\operatorname{Tr}(pOpO(m,\theta,ax',o)^8).
+=\mathrm{Tr}(pOpO(m,\theta,ax,o)^8)
+-\mathrm{Tr}(pOpO(m,\theta,ax',o)^8).
 ]
 The new theorem `defectO8_succ` proves, for (m\ge3), `OAnti(m+1,o)`,
 and the stated level-periodicity assumptions on both axis functions,
