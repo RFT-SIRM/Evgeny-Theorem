@@ -82,3 +82,14 @@ def test_relative_links_resolve(name):
         if path and not (base / path).exists():
             missing.append(target)
     assert not missing, missing
+
+
+def test_no_macros_that_github_does_not_render():
+    forbidden = ["\\operatorname", "\\DeclareMathOperator", "\\newcommand", "\\def "]
+    bad = []
+    for name in DOCS:
+        text = "\n".join(_strip_code(_text(name)))
+        for macro in forbidden:
+            if macro in text:
+                bad.append((name, macro))
+    assert not bad, bad

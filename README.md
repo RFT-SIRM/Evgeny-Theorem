@@ -100,7 +100,7 @@ The same fourth-moment mechanism holds on the Sierpiński simplex graphs $SG_d(m
 **Theorem (Lean 4, all $d\geq 2$, all $m\geq 1$).** Put one $SU(2)$ rotation by an arbitrary angle $\theta$ on the first edge of every cell, about the axis $X$, $Y$ or $Z$ according to the cell index modulo $3$, and the identity on all other edges. Let $H=D-A$ for an arbitrary diagonal $D$, and let $H_{\mathrm C}$ be the control in which every cell uses one fixed axis. With $n=d+1$,
 
 $$
-\operatorname{Tr}H^4-\operatorname{Tr}H_{\mathrm C}^4=-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\sin^2(\theta/2),
+\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\sin^2(\theta/2),
 \qquad N_{\mathrm{diff}}(d)=\binom{d+1}{2}-\sum_{a=0}^{2}\binom{n_a}{2},
 $$
 
@@ -112,7 +112,7 @@ In Lean the statement is `trace_defect_sg_xyz` (the formula) and `trace_defect_s
 
 | Step | Lean modules | Content |
 |---|---|---|
-| Algebra of $\operatorname{Tr}(D-A)^4$ | `H4Decomposition`, `H4BlockTraces`, `H4Walks`, `H4Defect` | the defect is a sum over triangles and non-degenerate 4-walks; backtracking walks and degree terms cancel |
+| Algebra of $\mathrm{Tr}(D-A)^4$ | `H4Decomposition`, `H4BlockTraces`, `H4Walks`, `H4Defect` | the defect is a sum over triangles and non-degenerate 4-walks; backtracking walks and degree terms cancel |
 | Rotated edges | `H4Model`, `H4Triangles`, `H4FourWalks`, `H4Rotations` | triangles do not contribute; a 4-walk contributes $-2\sin^2(\theta/2)(1-n\cdot m)$ for two opposite designated edges |
 | One block | `SimplexBlock`, `SimplexBlockCells`, `SimplexBlockCount`, `SimplexBlockDefect` | graph conditions for every $d$; each admissible pair of cells is closed by exactly two walks |
 | Gluing | `SimplexDecomp`, `SimplexDecompPhi`, `SimplexDecompSum`, `SimplexDecompDefect` | cycles of length at most four lie in one block; the sum over walks is a sum over blocks |

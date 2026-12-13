@@ -7,7 +7,7 @@ This repository states mathematical results and separates, line by line, what is
 1. **The fourth-moment theorem on the triangle gasket $SG(m)$** (every level $m\geq1$, every angle): proved in Lean 4. See [README.md](README.md), section 2.
 2. **The higher-dimensional theorem on Sierpiński simplices $SG_d(m)$** (every $d\geq2$, every $m\geq1$, every angle $\theta$ with $\sin(\theta/2)\neq0$): with one $SU(2)$ rotation about the axis $X,Y,Z$ (cell index modulo $3$) on the first edge of each cell,
 
-   $$\operatorname{Tr}H^4-\operatorname{Tr}H_{\mathrm C}^4=-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\,\sin^2(\theta/2)\neq0 .$$
+   $$\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\,\sin^2(\theta/2)\neq0 .$$
 
    Lean names: `trace_defect_sg_xyz`, `trace_defect_sg_ne_zero` in `formalization/EvgenyTheorem/SimplexArithmetic.lean`. Consequence: $H$ and the control $H_{\mathrm C}$ are not isospectral.
 
