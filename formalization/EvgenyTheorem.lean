@@ -35,6 +35,7 @@ import EvgenyTheorem.SimplexCoords
 import EvgenyTheorem.SimplexGlobal
 import EvgenyTheorem.SimplexAxes
 import EvgenyTheorem.SimplexArithmetic
+import EvgenyTheorem.SimplexPairCount
 import EvgenyTheorem.Locality
 import EvgenyTheorem.CornerLocality
 import EvgenyTheorem.Orientation
