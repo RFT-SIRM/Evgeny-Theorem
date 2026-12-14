@@ -17,28 +17,13 @@ Done at the end: `SimplexAxes` (the axis function exists) and `SimplexArithmetic
 -8 (d+1)^(m-1) pairCount (d+1) sin^2 (theta/2)`; `trace_defect_sg_ne_zero`: this is non-zero for
 `d >= 2` and `sin (theta/2) != 0`, so `H` and the control `H_C` are not isospectral).
 
-Remaining (presentation only): relate `pairCount n` to `2 (N_diff - 1)` with the list count
-`diffAxisPairs` of `SimplexAxisPairs.lean`, and state the final theorem in the form of the paper.
+Closed: `SimplexPairCount.lean` proves `pairCount (d+1) = 2 (N_diff d - 1)` (`pairCount_eq_two_mul_nDiff_sub_one`), so the formula of the paper follows from `trace_defect_sg_xyz`. Nothing in the simplex development is open in Lean; the only test-checked link is the agreement of the coordinate model with `src/graph/sg_simplex_graph.py`.
 
 Working method: change by patch (`git apply --check`, run the test, then commit and push a branch);
 core-library files can be compiled locally with a Lean 4.33.1 toolchain (download the release
 archive from GitHub), Mathlib files only in CI. Core Lean has no `split_ifs`/`by_contra`; use
 `split at`/`by_cases`. Commit messages and PR texts must not mention the tool that wrote them.
 
-## Plan: closing the identity `pairCount (d+1) = 2 (N_diff d - 1)` in Lean
+## Closed: the identity `pairCount (d+1) = 2 (N_diff d - 1)`
 
-The Lean theorem `trace_defect_sg_xyz` is stated with `pairCount n` (`SimplexArithmetic.lean`).
-The paper writes `N_diff(d) = C(d+1,2) - sum_a C(n_a,2)` with `n_a = #{k <= d : k % 3 = a}`; the
-identity `pairCount (d+1) = 2 (N_diff - 1)` is checked by `tests/test_pair_count_identity.py` but is not
-yet a Lean theorem. Plan (Mathlib, new file `SimplexPairCount.lean` importing `SimplexArithmetic`):
-
-1. `resCount n a := (Finset.univ.filter fun i : Fin n => i.val % 3 = a).card`, and
-   `sum_resCount : sum_{a < 3} resCount n a = n` (`Finset.card_eq_sum_card_fiberwise` with `f i = i % 3`).
-2. `equalCount n := #{(i,j) : i % 3 = j % 3} = sum_{a < 3} (resCount n a)^2`: fibers over `a` are products
-   `A_a x A_a` (`Finset.card_product`).
-3. `differCount n = n^2 - equalCount n` (complement in `Fin n x Fin n`), and for `n >= 2`
-   `pairCount n = differCount n - 2` (the pairs `(0,1)`, `(1,0)` differ in residue and are removed).
-4. `2 * choose k 2 + k = k * k` (induction with `Nat.choose_succ_succ`), hence
-   `2 * N_diff = n^2 - sum_a (resCount n a)^2` and `pairCount n = 2 * (N_diff - 1)`.
-5. State `trace_defect_sg_final` with `N_diff` in place of `pairCount` and update the README
-   (section 2b, proof boundary) and `docs/FOR_EVERYONE*.md` (table of facts).
+Proved in `SimplexPairCount.lean`: class sizes `resCount`, pairs with equal axes are the sum of squares of the class sizes, complement in `Fin n x Fin n`, removal of `(0,1)` and `(1,0)`, the identity `2 C(k,2) + k = k^2`, and linear arithmetic.

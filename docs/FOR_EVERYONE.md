@@ -39,7 +39,7 @@ A fair comparison is the Rubik's cube. It has about $4.3\times10^{19}$ positions
 |---|---|
 | The difference formula and its non-vanishing, for all $d\geq2$, $m\geq1$ | machine-checked in Lean 4 with Mathlib, built by continuous integration |
 | The Lean model of $SG_d(m)$ is the same graph as the one the Python code builds | tested for $d\leq4$, $m\leq3$, not proved in Lean |
-| The count $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}-1)$ | tested for $d<120$, not yet a Lean theorem |
+| The count $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}-1)$ | machine-checked in Lean, also tested for $d<120$ |
 | A physical interpretation | not claimed |
 
 Everything here is meant to be re-run: see the commands in [AI_READING_GUIDE.md](../AI_READING_GUIDE.md).

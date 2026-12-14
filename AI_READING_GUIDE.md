@@ -20,7 +20,7 @@ This repository states mathematical results and separates, line by line, what is
 | numerical check | floating-point test in `tests/` | supporting evidence, not proof |
 | proof boundary | an explicitly listed gap | do not claim beyond it |
 
-For the higher-dimensional theorem the Lean statement is about the coordinate model of $SG_d(m)$. Its agreement with the graph builder `src/graph/sg_simplex_graph.py` is a tested fact for $d\leq4$, $m\leq3$ (`tests/test_simplex_coords.py`), and the identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}(d)-1)$ is a tested counting identity (`tests/test_pair_count_identity.py`).
+For the higher-dimensional theorem the Lean statement is about the coordinate model of $SG_d(m)$. Its agreement with the graph builder `src/graph/sg_simplex_graph.py` is a tested fact for $d\leq4$, $m\leq3$ (`tests/test_simplex_coords.py`), while the identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}(d)-1)$ is a Lean theorem (`SimplexPairCount.lean`) that is also tested (`tests/test_pair_count_identity.py`).
 
 ## Rules for readers
 

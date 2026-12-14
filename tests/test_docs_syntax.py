@@ -93,3 +93,14 @@ def test_no_macros_that_github_does_not_render():
             if macro in text:
                 bad.append((name, macro))
     assert not bad, bad
+
+
+def test_no_stale_open_boundary_statements():
+    stale = ["not yet a Lean theorem", "neither is a Lean theorem", "пока не теорема Lean"]
+    bad = []
+    for name in DOCS:
+        text = _text(name)
+        for phrase in stale:
+            if phrase in text:
+                bad.append((name, phrase))
+    assert not bad, bad
