@@ -111,7 +111,6 @@ theorem pairCount_add_two {n : Nat} (hn : 2 ≤ n) : pairCount n + 2 = differCou
     simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq, Fin.ext_iff] at h2
     omega
   rw [hset, card_union_disjoint' _ _ hdis, Finset.card_pair hne]
-  omega
 
 /-- `2 * C(k, 2) + k = k * k`. -/
 theorem two_mul_choose_two (k : Nat) : 2 * k.choose 2 + k = k * k := by
