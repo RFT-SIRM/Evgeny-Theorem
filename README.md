@@ -87,11 +87,8 @@ The proof, theorem declaration, numerical checks, and gauge-invariance record ar
 | If you are | Start here |
 |---|---|
 | a mathematician | section 2b below, then [docs/SG_SIMPLEX_H4_PROOF.md](docs/SG_SIMPLEX_H4_PROOF.md) |
-| not a mathematician | [docs/FOR_EVERYONE.md](docs/FOR_EVERYONE.md) (English), [docs/FOR_EVERYONE.ru.md](docs/FOR_EVERYONE.ru.md) (Russian) |
 | an automated reader | [AI_READING_GUIDE.md](AI_READING_GUIDE.md) |
 | a maintainer of the Lean development | [docs/LEAN_HANDOFF.md](docs/LEAN_HANDOFF.md), [formalization/README.md](formalization/README.md) |
-
-The seal on the author's profile (a hexagram filled with Sierpiński triangles) is symbolism. It is kept apart from the claims, in the last section of [docs/FOR_EVERYONE.md](docs/FOR_EVERYONE.md).
 
 ## 2b. The higher-dimensional theorem: Sierpiński simplices, every $d\geq 2$
 
@@ -157,7 +154,6 @@ At $\theta=\pi$, the exact coefficient is $C_8(\pi)=277504$.
 
 **Proof boundary:** the structural recurrence is Lean-formalized for $m\geq3$. The finite $m=2\to3$ bridge is an exact Gaussian-integer polynomial certificate, not yet a Lean-kernel theorem.
 
-
 ### H¹⁰ — tenth moment
 
 The tenth-moment development includes the ordered p=10 trace expansion, exact word-stratum reductions, the gluing assembly, the two orientation recurrences, and corner-row transport through degree nine.
@@ -203,7 +199,6 @@ D_m^{(12)}(\theta)=32s^2\Big(3^{m-3}\big(Q_3-Q_{12}\big)+Q_{12}\Big),\quad m\geq
 $$
 
 These two finite identities are exact symbolic certificates, checked by `tests/test_p12_explicit_closed_form.py`, `tests/test_p12_level4_base_bridge.py` and `tests/test_p12_level5_affine_constant.py`; they are not yet Lean-kernel theorems. The polynomials $Q_3$ and $Q_{12}$, the theorem names and the proof boundary are in [docs/HIGHER_MOMENTS.md](docs/HIGHER_MOMENTS.md).
-
 
 ---
 
