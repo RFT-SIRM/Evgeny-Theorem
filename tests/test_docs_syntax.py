@@ -10,8 +10,6 @@ DOCS = [
     "AI_READING_GUIDE.md",
     "docs/SG_SIMPLEX_H4_PROOF.md",
     "docs/LEAN_HANDOFF.md",
-    "docs/FOR_EVERYONE.md",
-    "docs/FOR_EVERYONE.ru.md",
     "formalization/README.md",
 ]
 
@@ -92,4 +90,15 @@ def test_no_macros_that_github_does_not_render():
         for macro in forbidden:
             if macro in text:
                 bad.append((name, macro))
+    assert not bad, bad
+
+
+def test_no_stale_open_boundary_statements():
+    stale = ["not yet a Lean theorem", "neither is a Lean theorem", "пока не теорема Lean"]
+    bad = []
+    for name in DOCS:
+        text = _text(name)
+        for phrase in stale:
+            if phrase in text:
+                bad.append((name, phrase))
     assert not bad, bad

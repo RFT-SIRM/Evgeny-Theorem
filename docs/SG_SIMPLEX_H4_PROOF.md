@@ -117,7 +117,7 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
 * The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Twenty-three files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
+  Facts 1–3 as theorems about it. Twenty-four files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
   `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
   (Section 5: the number of pairs of cells with different axes does not depend on the
   position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
@@ -144,4 +144,4 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
   $2Q(w)$ with $Q(w)=\sum_t 2^t e_{w_t}$, and Fact 1 holds because the shifts are even and $Q$ determines the address (`phiC_share_corner`, `phiC_share_unique`, `concreteDecomp`).
   `SimplexGlobal.lean`, `SimplexAxes.lean` and `SimplexArithmetic.lean` apply this to $SG_d(m)$ on its finite vertex set, show that the axis function exists, and prove
   with the axes $X,Y,Z$ by cell index (`trace_defect_sg_xyz`) $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2\varphi$, non-zero for $d\ge2$
-  (`trace_defect_sg_ne_zero`). What is not yet in Lean: only the identification $\mathrm{pairCount}(n)=2(N_{\rm diff}-1)$ with the list count of `SimplexAxisPairs.lean`.
+  (`trace_defect_sg_ne_zero`). `SimplexPairCount.lean` proves the identification $\mathrm{pairCount}(d+1)=2(N_{\rm diff}(d)-1)$ with $N_{\rm diff}(d)=\binom{d+1}{2}-\sum_a\binom{n_a}{2}$. Nothing in the derivation of the theorem is left open in Lean; what is checked only by tests is the agreement of the coordinate model with the Python graph builder (`tests/test_simplex_coords.py`).

@@ -96,6 +96,6 @@ The fourth-moment theorem for the Sierpiński simplices $SG_d(m)$ is formalized 
 | One block (core library only: `SimplexBlock`, `SimplexBlockCells`) | `SimplexBlock`, `SimplexBlockCells`, `SimplexBlockCount`, `SimplexBlockDefect` |
 | Gluing (core library only: `SimplexDecomp`, `SimplexDecompPhi`) | `SimplexDecomp`, `SimplexDecompPhi`, `SimplexDecompSum`, `SimplexDecompDefect` |
 | The graph $SG_d(m)$ (core library only: `SimplexCoords`) | `SimplexCoords`, `SimplexGlobal`, `SimplexAxes` |
-| Final count | `SimplexArithmetic` |
+| Final count | `SimplexArithmetic`, `SimplexPairCount` |
 
-Proof boundary: the Lean model of $SG_d(m)$ is checked against the Python builder by `tests/test_simplex_coords.py`, and the identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}-1)$ by `tests/test_pair_count_identity.py`; neither is a Lean theorem. See [../README.md](../README.md), section 2b.
+Proof boundary: the Lean model of $SG_d(m)$ is checked against the Python builder by `tests/test_simplex_coords.py`. The identity $\mathrm{pairCount}(d+1)=2(N_{\mathrm{diff}}-1)$ is proved in `SimplexPairCount.lean` (`pairCount_eq_two_mul_nDiff_sub_one`) and also tested by `tests/test_pair_count_identity.py`; only the model check is a test and not a Lean theorem. See [../README.md](../README.md), section 2b.
