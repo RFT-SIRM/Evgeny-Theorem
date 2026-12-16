@@ -7,6 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = [
     "README.md",
+    "DISSERTATION.md",
     "AI_READING_GUIDE.md",
     "docs/SG_SIMPLEX_H4_PROOF.md",
     "docs/LEAN_HANDOFF.md",

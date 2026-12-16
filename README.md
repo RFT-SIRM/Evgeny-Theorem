@@ -14,7 +14,7 @@
 
 ## Research dissertation
 
-The complete research dissertation is available here: [**DISSERTATION.md**](DISSERTATION.md).
+The complete research dissertation is available here: [**DISSERTATION.md**](DISSERTATION.md) (version 3.0, including the theorem in every dimension).
 
 ---
 
@@ -103,7 +103,7 @@ $$
 
 where $n_a$ is the number of $k\le d$ with $k\equiv a \pmod 3$. The right-hand side is non-zero whenever $\sin(\theta/2)\neq0$, so $H$ and $H_{\mathrm C}$ are not isospectral.
 
-In Lean the statement is `trace_defect_sg_xyz` (the formula) and `trace_defect_sg_ne_zero` (non-vanishing), in `formalization/EvgenyTheorem/SimplexArithmetic.lean`; the count is stated there as $-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ with $\mathrm{pairCount}(n)=n^2-\sum_a n_a^2-2=2(N_{\mathrm{diff}}-1)$. This identity is itself a Lean theorem, `pairCount_eq_two_mul_nDiff_sub_one` in `SimplexPairCount.lean`.
+In Lean the statement is `trace_defect_sg_xyz_of_axes` (the formula) and `trace_defect_sg_ne_zero_of_axes` (non-vanishing), where the choice of axes on the designated edges is a hypothesis of the theorem, in `formalization/EvgenyTheorem/SimplexArithmetic.lean`; the count is stated there as $-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ with $\mathrm{pairCount}(n)=n^2-\sum_a n_a^2-2=2(N_{\mathrm{diff}}-1)$. This identity is itself a Lean theorem, `pairCount_eq_two_mul_nDiff_sub_one` in `SimplexPairCount.lean`.
 
 **How it is proved.** The argument is a chain of Lean modules, each with an independent numerical check in `tests/`:
 

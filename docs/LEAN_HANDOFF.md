@@ -17,6 +17,9 @@ Done at the end: `SimplexAxes` (the axis function exists) and `SimplexArithmetic
 -8 (d+1)^(m-1) pairCount (d+1) sin^2 (theta/2)`; `trace_defect_sg_ne_zero`: this is non-zero for
 `d >= 2` and `sin (theta/2) != 0`, so `H` and the control `H_C` are not isospectral).
 
+Citable forms: `trace_defect_sg_xyz_of_axes` and `trace_defect_sg_ne_zero_of_axes` state the choice of axes
+as a hypothesis (`trace_defect_sg_xyz` only asserts that a suitable axis function exists).
+
 Closed: `SimplexPairCount.lean` proves `pairCount (d+1) = 2 (N_diff d - 1)` (`pairCount_eq_two_mul_nDiff_sub_one`), so the formula of the paper follows from `trace_defect_sg_xyz`. Nothing in the simplex development is open in Lean; the only test-checked link is the agreement of the coordinate model with `src/graph/sg_simplex_graph.py`.
 
 Working method: change by patch (`git apply --check`, run the test, then commit and push a branch);
