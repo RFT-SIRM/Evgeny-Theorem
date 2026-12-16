@@ -9,7 +9,7 @@ This repository states mathematical results and separates, line by line, what is
 
    $$\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8\,(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\,\sin^2(\theta/2)\neq0 .$$
 
-   Lean names: `trace_defect_sg_xyz`, `trace_defect_sg_ne_zero` in `formalization/EvgenyTheorem/SimplexArithmetic.lean`. Consequence: $H$ and the control $H_{\mathrm C}$ are not isospectral.
+   Lean names: `trace_defect_sg_xyz_of_axes`, `trace_defect_sg_ne_zero_of_axes` in `formalization/EvgenyTheorem/SimplexArithmetic.lean`. Consequence: $H$ and the control $H_{\mathrm C}$ are not isospectral.
 
 ## How to weigh a statement
 

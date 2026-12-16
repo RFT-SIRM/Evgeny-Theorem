@@ -87,7 +87,7 @@ Do not make `formalization/` a separate Git repository and do not create a neste
 
 ## The simplex development: final state
 
-The fourth-moment theorem for the Sierpiński simplices $SG_d(m)$ is formalized end to end in `EvgenyTheorem/`. The main statements are `trace_defect_sg_xyz` (the formula $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ for the axes $X,Y,Z$ by cell index) and `trace_defect_sg_ne_zero` (it does not vanish for $d\geq2$ and $\sin(\theta/2)\neq0$), both in `SimplexArithmetic.lean`.
+The fourth-moment theorem for the Sierpiński simplices $SG_d(m)$ is formalized end to end in `EvgenyTheorem/`. The main statements are `trace_defect_sg_xyz` (the formula $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2(\theta/2)$ for the axes $X,Y,Z$ by cell index) and `trace_defect_sg_ne_zero` (it does not vanish for $d\geq2$ and $\sin(\theta/2)\neq0$), both in `SimplexArithmetic.lean`. The forms `trace_defect_sg_xyz_of_axes` and `trace_defect_sg_ne_zero_of_axes` hold for every axis function with these axes on the designated edges and state that condition as a hypothesis; cite these.
 
 | Layer | Modules |
 |---|---|

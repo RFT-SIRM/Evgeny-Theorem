@@ -170,5 +170,73 @@ theorem trace_defect_sg_ne_zero {n K : Nat} (hn : 3 ≤ n) (d : SGV n K → ℂ)
     pow_ne_zero 2 (Complex.ofReal_ne_zero.2 hs)
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hK) hp) hsin h0
 
+/-- **The H⁴ defect for every axis function that puts `X, Y, Z` on the designated edges.**
+The hypothesis `hax` states the choice of axes; such functions exist (`Decomp.exists_ax`). -/
+theorem trace_defect_sg_xyz_of_axes {n K : Nat} (hn : 2 ≤ n) (d : SGV n K → ℂ)
+    (a : (Fin K → Fin n) → Nat) (ax : SGV n K → SGV n K → RealAxis3)
+    (hax : ∀ b u v, des u v →
+      ax ((sgDecomp n K).φ b u) ((sgDecomp n K).φ b v) =
+        blockAx (fun i => unitAxis (a b + i)) u v)
+    (cax : RealAxis3) (θ : ℝ) :
+      Matrix.trace ((blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ)))) -
+        Matrix.trace ((blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ)))) =
+        (-8 : ℂ) * ((n ^ K : ℕ) : ℂ) * (pairCount n : ℂ) *
+          (Complex.ofReal (Real.sin (θ / 2))) ^ 2 := by
+  refine (trace_defect_sg hn d (fun b i => unitAxis (a b + i)) ax hax cax θ).trans ?_
+  have e : ∑ b : Fin K → Fin n, pairSum (fun i => unitAxis (a b + i)) θ n =
+      ∑ _b : Fin K → Fin n, ((pairCount n : ℂ) * (-2 * (Complex.ofReal (Real.sin (θ / 2))) ^ 2)) :=
+    Finset.sum_congr rfl (fun b _ => pairSum_unit (a b) θ n)
+  rw [e, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+  ring
+
+/-- **Non-vanishing with the axis condition stated.** For `d ≥ 2` (`n = d + 1 ≥ 3`) and `sin (θ/2) ≠ 0` the traces
+`Tr H⁴` and `Tr H_C⁴` differ. -/
+theorem trace_defect_sg_ne_zero_of_axes {n K : Nat} (hn : 3 ≤ n) (d : SGV n K → ℂ)
+    (a : (Fin K → Fin n) → Nat) (ax : SGV n K → SGV n K → RealAxis3)
+    (hax : ∀ b u v, des u v →
+      ax ((sgDecomp n K).φ b u) ((sgDecomp n K).φ b v) =
+        blockAx (fun i => unitAxis (a b + i)) u v)
+    (cax : RealAxis3) (θ : ℝ) (hs : Real.sin (θ / 2) ≠ 0) :
+      Matrix.trace ((blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (axisRot ax θ)))) ≠
+        Matrix.trace ((blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ))) *
+          (blockDiag d - blockOp (modelBlock (sgDecomp n K).adjW (sgDecomp n K).desW
+            (constRot cax θ)))) := by
+  have h := trace_defect_sg_xyz_of_axes (by omega : 2 ≤ n) d a ax hax cax θ
+  intro heq
+  have h0 := sub_eq_zero.mpr heq
+  rw [h] at h0
+  have hK : ((n ^ K : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (pow_ne_zero _ (by omega))
+  have hp : (pairCount n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (pairCount_pos hn).ne'
+  have hsin : (Complex.ofReal (Real.sin (θ / 2))) ^ 2 ≠ 0 :=
+    pow_ne_zero 2 (Complex.ofReal_ne_zero.2 hs)
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hK) hp) hsin h0
+
 end SimplexBlock
 end EvgenyTheorem

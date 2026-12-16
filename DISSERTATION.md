@@ -1,11 +1,11 @@
-# Evgeny's Theorem: Spectral Trace Defects of Noncommutative SU(2) Connections on Sierpiński-Gasket Graphs
+# Evgeny's Theorem: Spectral Trace Defects of Noncommutative SU(2) Connections on Sierpiński-Gasket and Sierpiński-Simplex Graphs
 
 ## Research dissertation
 
 **Author:** Evgeny Zaprudnov  
 **Research group:** RFT-SIRM  
-**Version:** 2.0 (version 1.0: 8 November 2026; version 2.0 adds the twelfth moment)  
-**Date:** 28 November 2026  
+**Version:** 3.0 (1.0: 8 November 2026; 2.0: 28 November 2026, adds the twelfth moment; 3.0 adds the theorem in every dimension)  
+**Date:** 17 December 2026  
 **Project:** [RFT-SIRM/Evgeny-Theorem](https://github.com/RFT-SIRM/Evgeny-Theorem)
 
 ---
@@ -38,9 +38,17 @@ The dissertation also records the present higher-moment results. For H⁶ and H�
 
 For H¹², Lean proves, for every real θ and every level m ≥ 3, the affine recurrence, the finite initial bridge D₄ = 3D₃ + C₁₂, and the affine closed form. The explicit trigonometric-polynomial form of its two finite trace quantities, D₃ = 32s²Q₃ and C₁₂ = −64s²Q₁₂ (with s = sin(θ/2) and explicit integer polynomials Q₃, Q₁₂), is supported by exact integer-arithmetic certificates; these two finite identities are not yet Lean-kernel theorems.
 
+The fourth-moment mechanism also holds in every dimension. On the Sierpiński simplex graph SG_d(m), with one rotation about the axis X, Y or Z (cell index modulo three) on the first edge of each cell, oriented by the vertex order of the cell, Lean proves for every d ≥ 2, every m ≥ 1 and every real θ
+```math
+\mathrm{Tr}\,H^4-\mathrm{Tr}\,H_{\mathrm C}^4
+=
+-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\sin^2\left(\frac{\theta}{2}\right),
+```
+where N_diff(d) is the number of pairs of cells of one block that carry different axes. The difference is non-zero whenever sin(θ/2) ≠ 0.
+
 The purpose of this document is to preserve these distinctions. A Lean theorem, an exact finite symbolic certificate, and a numerical regression are different forms of evidence. Every claim below is restricted to the graph, edge orientation, and operator definitions actually maintained in this repository.
 
-**Keywords:** Sierpiński-gasket graphs; trace defect; spectral moments; SU(2) connection; non-commuting holonomy; recursive gluing; exact symbolic computation; Lean 4.
+**Keywords:** Sierpiński-gasket graphs; trace defect; spectral moments; SU(2) connection; non-commuting holonomy; Sierpiński simplex; recursive gluing; exact symbolic computation; Lean 4.
 
 ---
 
@@ -48,7 +56,9 @@ The purpose of this document is to preserve these distinctions. A Lean theorem, 
 
 The central result is a universal fourth-moment identity: it holds for every refinement level m ≥ 1 and every real angle θ. It is machine-checked for the concrete matrices defined by the repository, not inferred from the finite numerical tables.
 
-The repository also contains separate results for higher even moments. Their status is summarized below.
+A second universal result, proved in Section 6, extends the fourth-moment mechanism to the Sierpiński simplex graphs of every dimension d ≥ 2. Its edge orientation differs from that of the gasket theorem (Section 6.4).
+
+The repository also contains separate results for higher even moments on the gasket. Their status is summarized below.
 
 | Moment | Established statement | Proof boundary |
 |---|---|---|
@@ -60,21 +70,9 @@ The repository also contains separate results for higher even moments. Their sta
 
 The H⁶ and H⁸ finite bridges are exact and reproducible but are not yet formalized inside the Lean kernel. By contrast, the H¹⁰ recurrence does not retain an unproved transport hypothesis: the required transport statement is itself proved in Lean. Simplifying its correction coefficient would improve its presentation, but is not required for the unconditional theorem.
 
-The H¹² recurrence, finite bridge and affine form are likewise Lean-kernel theorems. What is not yet in the kernel is the evaluation of the two finite trace quantities D₃ and C₁₂ as explicit polynomials; that evaluation is carried out by exact integer arithmetic and is reproducible with the tests listed in Section 8.
+The H¹² recurrence, finite bridge and affine form are likewise Lean-kernel theorems. What is not yet in the kernel is the evaluation of the two finite trace quantities D₃ and C₁₂ as explicit polynomials; that evaluation is carried out by exact integer arithmetic and is reproducible with the tests listed in Section 9.
 
 This work does not claim a formula for all eigenvalues, the spectral gap, a computational-complexity classification, or a physical law.
-
-### 1.1 Summary for non-specialists
-
-*The setting.* Take a Sierpiński gasket: a triangle made of three smaller triangles, each of which is again made of three smaller ones, and so on, m times. Place a particle with an internal two-state "spin" on the corners of the smallest triangles; it can hop along the edges. On one edge of every smallest triangle, the hop also rotates the spin by an angle θ about one of three perpendicular axes. In the non-commuting configuration the three axes alternate from triangle to triangle, so successive rotations do not commute (the order matters). In the commuting control every rotation uses the same axis. Each configuration gives a finite matrix H (a graph Laplacian) whose eigenvalues play the role of energy levels.
-
-*What is measured.* The trace of H⁴ is the sum of the fourth powers of all energy levels, the fourth spectral moment. The theorem compares this single number for the two configurations.
-
-*What the theorem says.* For every refinement level m ≥ 1 and every angle θ, the difference between the two sums is exactly −16(3^(m−1) + 1) sin²(θ/2). The angle enters only through sin²(θ/2), and the level enters as a tripling plus a constant, mirroring the way each gasket is assembled from three copies of the previous one. The difference is never positive: the non-commuting configuration never has a larger fourth moment than its control, and the two agree only when the rotation is trivial.
-
-*Why the proof matters.* The identity is a statement about infinitely many graphs and a continuum of angles, and it has been checked by the Lean 4 proof assistant rather than by sampling. Sections 6 and 8 state precisely which higher-moment parts are checked by the Lean kernel and which by exact arithmetic outside it.
-
-*What it does not say.* It concerns this specific family of operators and one trace observable. It does not give the full spectrum, says nothing about a spectral gap, and is a mathematical identity, not a claim about a physical system.
 
 ## 2. Graph and connection operators
 
@@ -244,11 +242,140 @@ Recovering Dₘ = (Sₘ + Eₘ)/2 yields the main theorem. The proof uses recurs
 The formalization README records that **traceDefect_closed** has no unproved placeholder and depends only on the standard Lean axioms **propext**, **Classical.choice**, and **Quot.sound**; this was re-checked with `#print axioms` on 27 November 2026.
 The earlier hand-oriented manuscript **docs/PROOF.md** is not the machine-checked proof. The universal theorem should be cited through its Lean declaration and coupled-recursion route.
 
-At the repository snapshot of 27 November 2026 (commit 46dcd2b53a8e232877f3082700e97d0571bf455a), the Lean sources comprise 78 modules with about 43,600 lines and about 1,370 theorems and lemmas. Two modules, **SanityChecks** and **H12OrbitInventory**, use `native_decide`; neither is among the transitive imports of the theorems named in this dissertation, so those theorems do not depend on the additional axiom that `native_decide` introduces.
+As of 17 December 2026 the directory **formalization/EvgenyTheorem/** contains 104 Lean source files with about 52,500 lines and about 1,650 theorems and lemmas. Two modules, **SanityChecks** and **H12OrbitInventory**, use `native_decide`; neither is among the transitive imports of the theorems named in this dissertation, so those theorems do not depend on the additional axiom that `native_decide` introduces.
 
-## 6. Higher-moment results
+## 6. The theorem in every dimension: Sierpiński simplex graphs
 
-### 6.1 Sixth moment
+### 6.1 The graphs
+
+Fix d ≥ 1 and write n = d + 1. The graph SG_1(d) of level one consists of n cells, each a complete graph on n vertices. Its vertices are indexed by the unordered pairs {i, j} with 0 ≤ i, j ≤ d: the n *corners* v_i = m_ii and the midpoints m_ij, i ≠ j. Cell i is the complete graph on the vertices m_ij, j = 0, …, d. The graph SG_d(m) is obtained by gluing n copies of SG_d(m − 1) at corner points. For d = 2 this is the Sierpiński gasket, and for d = 3 the Sierpiński tetrahedron. It has
+```math
+(d+1)^m \text{ cells},
+\qquad
+\frac{d\,(d+1)^{m+1}}{2} \text{ edges},
+\qquad
+\frac{(d+1)^{m+1}+(d+1)}{2} \text{ vertices}.
+```
+
+The cells of SG_d(m) fall into (d + 1)^(m−1) *blocks* of n consecutive cells, each block being a copy of SG_d(1). In integer barycentric coordinates the block with address w ∈ {0, …, d}^(m−1) has the vertices
+```math
+2\,Q(w)+e_i+e_j,
+\qquad
+Q(w)=\sum_{t=0}^{m-2}2^t e_{w_t},
+```
+where e_0, …, e_d is the standard basis. This is the model used in the Lean development.
+
+### 6.2 The connection
+
+Put φ = θ/2 and s = sin φ. In every block the cell i carries the rotation
+```math
+U_i=\cos\varphi\, I_2-i\sin\varphi\,(n_i\cdot\sigma),
+```
+with a real unit axis n_i, on its designated edge. This is the edge between the first two vertices of the cell in the order inherited from the construction. In the notation of a block the designated edges are
+```math
+(v_0,m_{01}),\qquad (m_{01},v_1),\qquad (m_{0i},m_{1i})\quad (i\ge 2),
+```
+directed as written. Every other edge carries the identity, and a reversed edge carries the adjoint. The operator is H = D − A, where A is the connection adjacency matrix and D is any vertex-scalar diagonal matrix; the graph Laplacian is the case of the degree matrix. The control H_C has the same graph and designated edges, with one fixed axis on every cell.
+
+### 6.3 Statements
+
+**Theorem 6.1 (arbitrary axes).** For all d ≥ 1, m ≥ 1 and real θ, with the axes chosen independently for every cell of every block b,
+```math
+\boxed{
+\mathrm{Tr}\,H^4-\mathrm{Tr}\,H_{\mathrm C}^4
+=
+-16\,s^2\sum_{b}\ \sum_{\substack{0\le i<j\le d\\(i,j)\ne(0,1)}}
+\bigl(1-n_{b,i}\cdot n_{b,j}\bigr).
+}
+```
+Lean declaration: **trace_defect_sg**.
+
+For unit axes every summand is non-negative, so the difference is never positive. For d ≥ 2 it vanishes exactly when sin(θ/2) = 0 or all axes inside each block coincide. This consequence follows from the formula by hand and is not a separate Lean theorem.
+
+**Theorem 6.2 (axes X, Y, Z).** Give the cells the axes X, Y, Z according to the cell index modulo three. Let n_a be the number of k ≤ d with k ≡ a (mod 3) and
+```math
+N_{\mathrm{diff}}(d)=\binom{d+1}{2}-\sum_{a=0}^{2}\binom{n_a}{2}.
+```
+Then for all d ≥ 2, m ≥ 1 and real θ
+```math
+\boxed{
+\mathrm{Tr}\,H^4-\mathrm{Tr}\,H_{\mathrm C}^4
+=
+-16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)\,(d+1)^{m-1}\sin^2\left(\frac{\theta}{2}\right),
+}
+```
+and the difference is non-zero whenever sin(θ/2) ≠ 0. Consequently H and H_C are not isospectral.
+
+Lean declarations: **trace_defect_sg_xyz_of_axes** (the formula, for every axis function that puts these axes on the designated edges), **trace_defect_sg_ne_zero_of_axes** (non-vanishing) and **pairCount_eq_two_mul_nDiff_sub_one** (the combinatorial identity). Lean writes the right-hand side as −8 (d+1)^(m−1) pairCount(d+1) sin²(θ/2), where pairCount(d+1) = 2 (N_diff(d) − 1).
+
+| d | N_diff(d) − 1 | Tr H⁴ − Tr H_C⁴ |
+|---:|---:|---:|
+| 2 | 2 | −32 · 3^(m−1) s² |
+| 3 | 4 | −64 · 4^(m−1) s² |
+| 4 | 7 | −112 · 5^(m−1) s² |
+| 5 | 11 | −176 · 6^(m−1) s² |
+
+The matrix dimension is n^(m+1) + n. Writing I_m^(d) for the difference divided by the dimension, one has
+```math
+I_m^{(d)}(\theta)
+=
+-\frac{16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)}{(d+1)^2}
+\cdot\frac{(d+1)^m}{(d+1)^m+1}\,
+\sin^2\left(\frac{\theta}{2}\right),
+```
+and therefore
+```math
+\lim_{m\to\infty}I_m^{(d)}(\theta)
+=
+-\frac{16\,\bigl(N_{\mathrm{diff}}(d)-1\bigr)}{(d+1)^2}\,
+\sin^2\left(\frac{\theta}{2}\right).
+```
+
+### 6.4 Relation to Theorem 4.1
+
+At d = 2, Theorem 6.2 gives −32 · 3^(m−1) sin²(θ/2), whereas Theorem 4.1 gives −16 (3^(m−1) + 1) sin²(θ/2). The two agree at m = 1 and differ for m ≥ 2. There is no contradiction: the edge orientations are different. Theorem 4.1 directs each flux edge by the global vertex index (Section 2.3), while the simplex theorem directs it by the vertex order inside the cell. The values of the simplex formula coincide with the geometric-orientation row of **docs/ORIENTATION_NOTE.md** for m = 1, …, 4. Theorem 4.1 is therefore not a special case of Theorem 6.2.
+
+### 6.5 Proof
+
+**Step 1: reduction to short cycles.** Since A has zero diagonal and D is diagonal,
+```math
+\mathrm{Tr}(D-A)^4
+=
+\mathrm{Tr}\,D^4+4\,\mathrm{Tr}(D^2A^2)+2\,\mathrm{Tr}(DADA)
+-4\,\mathrm{Tr}(DA^3)+\mathrm{Tr}\,A^4.
+```
+The first three terms do not depend on the rotations. A closed walk of length four that backtracks has trivial holonomy. Hence only triangles and simple four-cycles can contribute, and a cycle with at most one designated edge contributes equally to H and H_C, because the real trace of a rotation does not depend on its axis.
+
+**Step 2: short cycles stay in one block.** Two different blocks share at most one vertex, and a shared vertex is a corner of both: their offsets 2Q(w) differ by an even vector. The corners of a block are pairwise non-adjacent. A simple cycle that uses edges of two or more blocks splits into at least three arcs, each joining two corners of its block and so of length at least two. Its length is at least six. Therefore every triangle and every simple four-cycle lies in one block.
+
+**Step 3: the cycles of a block.** Two designated edges share a vertex only for the pair belonging to cells 0 and 1, and no triangle or four-cycle contains both of these consecutively. So triangles do not contribute, and a contributing four-cycle has two opposite designated edges. For every pair of cells {i, j} ≠ {0, 1} there is exactly one such cycle, and it traverses one designated edge along its direction and the other against it. The pair {0, 1} gives none.
+
+**Step 4: the holonomy.** For that cycle the holonomy is U_i U_j^* up to cyclic order and orientation, and
+```math
+\mathrm{Tr}\bigl(U_iU_j^{\ast}\bigr)=2\cos^2\varphi+2\sin^2\varphi\,(n_i\cdot n_j),
+```
+while the control gives 2.
+
+**Step 5: summation.** A four-cycle is traced by eight closed walks, so each admissible pair contributes −16 s² (1 − n_i · n_j). Summing over pairs and blocks gives Theorem 6.1. For the axes X, Y, Z a pair contributes −16 s² if its axes differ and nothing otherwise. The cells of a block have consecutive indices, so the number of such pairs is the same in every block, and the excluded pair (0, 1) always has different axes. This gives Theorem 6.2. ∎
+
+### 6.6 Formalization and proof boundary
+
+All modules are in **formalization/EvgenyTheorem/**.
+
+| Step | Lean modules |
+|---|---|
+| Expansion of Tr(D − A)⁴ | **H4Decomposition**, **H4BlockTraces**, **H4Walks**, **H4Defect** |
+| Rotated edges | **H4Model**, **H4Triangles**, **H4FourWalks**, **H4Rotations** |
+| One block | **SimplexBlock**, **SimplexBlockCells**, **SimplexBlockCount**, **SimplexBlockDefect** |
+| Gluing | **SimplexDecomp**, **SimplexDecompPhi**, **SimplexDecompSum**, **SimplexDecompDefect** |
+| The graph SG_d(m) | **SimplexCoords**, **SimplexGlobal**, **SimplexAxes** |
+| Final count | **SimplexArithmetic**, **SimplexPairCount** |
+
+Lean proves the theorems for the coordinate model of Section 6.1. That this model is the graph built by **src/graph/sg_simplex_graph.py**, including the numbering of blocks and the order of vertices in cells, is checked by **tests/test_simplex_coords.py** for d ≤ 4 and m ≤ 3 and is not a Lean theorem. The formula of Theorem 6.2 is also checked independently on full matrices in **tests/test_simplex_xyz_defect.py**.
+
+## 7. Higher-moment results
+
+### 7.1 Sixth moment
 
 For the numbering-orientation quantity Dₘ⁽⁶⁾(θ), Lean proves
 ```math
@@ -292,7 +419,7 @@ At θ = π, C₆(π) = 5280.
 
 **Proof boundary.** The recurrence for m ≥ 3 is proved in Lean. The exceptional m = 2 → 3 transition is certified by exact Gaussian-integer polynomial arithmetic in **computational/p6_level3_orientation_certificate.py** and tested in **tests/test_higher_moments.py**. This is exact symbolic evidence, but not yet a Lean-kernel theorem.
 
-### 6.2 Eighth moment
+### 7.2 Eighth moment
 
 For Dₘ⁽⁸⁾(θ), Lean proves
 ```math
@@ -331,7 +458,7 @@ At θ = π, C₈(π) = 277504.
 
 **Proof boundary.** The structural recurrence is Lean-formalized for m ≥ 3. The exceptional m = 2 → 3 identity is computed coefficient-by-coefficient over Gaussian integers in **computational/p8_base_certificate.py**. It is exact and reproducible, but not yet a Lean-kernel theorem.
 
-### 6.3 Tenth moment
+### 7.3 Tenth moment
 
 The tenth-moment development contains an ordered p = 10 trace expansion, exact word-stratum reductions, gluing assembly, orientation recurrences, and transport of the required corner rows through degree nine.
 
@@ -359,7 +486,7 @@ D_5^{(10)}(\theta)+\frac{C_{10}^{(5)}(\theta)}{2}
 ```
 The exact correction C₁₀⁽⁵⁾(θ) is the finite trace expression **defectO10_num_residual_constant**. It has not yet been expanded as a trigonometric polynomial. This is a presentation task, not a missing hypothesis in the theorem.
 
-### 6.4 Twelfth moment
+### 7.4 Twelfth moment
 
 Write D_m^(12)(θ) for the numbering-orientation quantity **defectO12** and C₁₂(θ) for the exact finite residual **defectO12_num_residual_constant**. For every real θ, Lean proves:
 
@@ -430,11 +557,11 @@ Each of these four values agrees with an independent full-matrix Gaussian-intege
 
 Stage notes: [Stage 6](formalization/H12_STAGE6_HANDOFF_2026-11-25.md) and [Stage 7](formalization/H12_STAGE7_POLYNOMIAL_REDUCTION_2026-11-26.md).
 
-### 6.5 Finite H⁶ path classes
+### 7.5 Finite H⁶ path classes
 
 On SG(1), the exact length-six walk classification finds 66 walks in each one-triangle class, 168 in each two-triangle class, and 486 walks visiting all three elementary triangles. The first two groups contribute zero; the all-three-triangle group contributes nonzero. This is a finite-level result, not an all-level path-class theorem.
 
-## 7. Numerical and exact-computation records
+## 8. Numerical and exact-computation records
 
 At θ = π/2, direct fourth-moment matrix calculations give:
 
@@ -454,12 +581,17 @@ The Python tests also check selected vertex-wise gauge transformations. At level
 
 For H¹², the exact record consists of three regression files: **tests/test_p12_level4_base_bridge.py** (the finite bridge D₄ − 3D₃ in circle-normal form), **tests/test_p12_level5_affine_constant.py** (the level-five constant), and **tests/test_p12_explicit_closed_form.py** (D₃ = 32s²Q₃, C₁₂ = −64s²Q₁₂, the closed formula at six exact rational circle points for m = 3, 4, and at θ = π for m = 3, …, 6). All use exact integer or rational arithmetic.
 
-## 8. Reproducibility and proof artifacts
+## 9. Reproducibility and proof artifacts
 
 | Artifact | Role |
 |---|---|
 | **src/graph/sg_graph.py** | Recursive graph construction and counts. |
 | **src/operators/operators.py** | Python graph operators and SU(2) connection. |
+| **src/graph/sg_simplex_graph.py** | Sierpiński simplex graphs SG_d(m). |
+| **formalization/EvgenyTheorem/SimplexArithmetic.lean** | The theorem for SG_d(m) with the axes X, Y, Z. |
+| **formalization/EvgenyTheorem/SimplexPairCount.lean** | The count of pairs of cells with different axes. |
+| **tests/test_simplex_coords.py**, **tests/test_simplex_xyz_defect.py** | Model agreement and full-matrix checks in higher dimensions. |
+| **docs/SG_SIMPLEX_H4_PROOF.md** | Proof of the theorem in every dimension. |
 | **formalization/EvgenyTheorem/Operator.lean** | Concrete Lean operators and trace-defect definition. |
 | **formalization/EvgenyTheorem/TildeEntries.lean** | Theorem **traceDefect_closed**. |
 | **formalization/EvgenyTheorem/FinalTilde.lean** | Coupled H⁴ recurrences and H⁶ results. |
@@ -486,7 +618,7 @@ lake build
 ~~~
 The Python suite checks numerical regressions and exact finite certificates. The Lean build checks formal proofs. A successful run certifies only the assertions actually executed by that run. The root **lakefile.toml** and **lean-toolchain** pin the Mathlib revision and Lean toolchain.
 
-## 9. Limitations and non-claims
+## 10. Limitations and non-claims
 
 1. **No full-spectrum formula.** The fourth-moment trace identity does not determine all eigenvalues or the complete spectral distribution.
 2. **No spectral-gap theorem.** No conclusion about the smallest positive eigenvalue follows from this identity alone.
@@ -496,10 +628,12 @@ The Python suite checks numerical regressions and exact finite certificates. The
 6. **No conflation of evidence.** Lean theorems, exact external certificates, and floating-point regressions are distinct. In particular, the two finite H¹² identities D₃ = 32s²Q₃ and C₁₂ = −64s²Q₁₂ are exact external certificates, not Lean-kernel theorems.
 7. **No cross-project identification.** This work does not identify the SU(2) operators with signed Z₂-flux or spectral-decimation models.
 8. **No physical-law claim.** All statements concern the graph operators defined in this repository.
+9. **No transfer between orientations.** The theorem for SG_d(m) uses the cell vertex order; at d = 2 it is not the operator of Theorem 4.1.
+10. **Fourth moment only in higher dimensions.** The Lean theorem for SG_d(m) does not cover higher moments.
 
 The site's six-criterion protocol is a project-defined diagnostic for the normalized H⁴ invariant. It is not an external peer-review verdict and does not replace the theorem or its proof.
 
-## 10. Conclusion
+## 11. Conclusion
 
 For the specified Sierpiński-gasket graph and vertex-index-oriented SU(2) connection, the fourth-moment trace defect has the exact all-level, all-angle formula
 ```math
@@ -509,7 +643,9 @@ For the specified Sierpiński-gasket graph and vertex-index-oriented SU(2) conne
 ```
 The result is machine-checked in Lean 4. Its normalized form has an exact limit and a fully explicit finite-level remainder. The H⁶ and H⁸ developments combine Lean recurrences with exact finite transition certificates; the H¹⁰ recurrence and affine form are unconditional Lean theorems; the H¹² recurrence, finite bridge and affine form hold for every m ≥ 3 as Lean theorems, with an explicit polynomial form supported by exact certificates.
 
-This dissertation consolidates a proved fourth-moment theorem and specific higher-moment advances. It does not claim that every related spectral question is closed. The full spectrum, spectral gap, Lean formalization of the H⁶/H⁸ finite bridges and of the two finite H¹² identities, and explicit trigonometric simplification of the H¹⁰ correction remain outside the principal H⁴ theorem.
+In every dimension d ≥ 2 the fourth moment separates the connection with axes X, Y, Z from its single-axis control on SG_d(m): the difference equals −16 (N_diff(d) − 1)(d + 1)^(m−1) sin²(θ/2) and is a Lean theorem for all levels and angles. The mechanism is local: two blocks meet in at most one corner, so every cycle of length at most four lies in a single block.
+
+This dissertation consolidates the two fourth-moment theorems and specific higher-moment advances. It does not claim that every related spectral question is closed. The full spectrum, spectral gap, Lean formalization of the H⁶/H⁸ finite bridges and of the two finite H¹² identities, and explicit trigonometric simplification of the H¹⁰ correction remain outside the fourth-moment theorems.
 
 ## References and primary research artifacts
 
@@ -520,8 +656,9 @@ This dissertation consolidates a proved fourth-moment theorem and specific highe
 5. [Orientation note](docs/ORIENTATION_NOTE.md) — edge-orientation convention.
 6. [Verification record](VERIFICATION.md) — finite numerical and held-out checks.
 7. [Lean proof-work log](formalization/PROOF_WORK_LOG.md) and [higher-moment research log](formalization/HIGHER_MOMENT_RESEARCH_LOG.md) — chronological research records.
-8. [H¹² Stage 6 handoff](formalization/H12_STAGE6_HANDOFF_2026-11-25.md) and [Stage 7 polynomial reduction](formalization/H12_STAGE7_POLYNOMIAL_REDUCTION_2026-11-26.md) — the H¹² Lean recurrence and its polynomial reduction.
-9. Preprint of an earlier version (moments up to the tenth): [aiXiv:2611.01439](https://aixiv.online/abs/2611.01439), 14 November 2026.
+8. [Proof of the theorem in every dimension](docs/SG_SIMPLEX_H4_PROOF.md).
+9. [H¹² Stage 6 handoff](formalization/H12_STAGE6_HANDOFF_2026-11-25.md) and [Stage 7 polynomial reduction](formalization/H12_STAGE7_POLYNOMIAL_REDUCTION_2026-11-26.md) — the H¹² Lean recurrence and its polynomial reduction.
+10. Preprint of an earlier version (moments up to the tenth): [aiXiv:2611.01439](https://aixiv.online/abs/2611.01439), 14 November 2026.
 
 ## Use of AI tools
 

@@ -13,7 +13,8 @@ $-16\,(N_{\mathrm{diff}}(d)-1)(d+1)^{m-1}s^2$.
 
 The argument below is written out by hand; its structural inputs (Facts 1–4) are also
 checked on the constructed graphs by `tests/test_sg_simplex_block_structure.py` and the
-formula by the exact certificates of `docs/SG3D_H4_DEFECT.md`. It is not formalized in Lean.
+formula by the exact certificates of `docs/SG3D_H4_DEFECT.md`. The theorem is formalized in Lean 4; the
+modules are described in the remarks at the end.
 
 ## 0. Blocks, labels, designated edges
 
@@ -116,32 +117,17 @@ different axes (consecutive residues), which gives $N_{\mathrm{diff}}(d)-1$. $\q
 
 * Fact 3 is where the designated edge $(v_0,v_1)$ (the first two vertices of a cell) enters;
   another choice of edge changes which pairs are excluded.
-* The step from the statement to a Lean proof needs the construction of $SG_d(m)$ and
-  Facts 1–3 as theorems about it. Twenty-four files are in Lean. `SimplexAxisTrace.lean` (Mathlib, built by CI) proves the holonomy trace of Section 4, $\mathrm{Tr}(U_nU_m^\dagger)=2\cos^2\varphi+2\sin^2\varphi\,n\cdot m$ for real axes, and the difference with the control; the other two use only the core library:
-  `SimplexCounts.lean` (counts of cells, edges, vertices) and `SimplexAxisPairs.lean`
-  (Section 5: the number of pairs of cells with different axes does not depend on the
-  position of the block, `diffAxisPairs_shift`, and the first two cells of a block always
-  have different axes, `first_two_axes_differ`).
-  `H4Decomposition.lean` (Mathlib, built by CI) proves the algebra of Section 1: for diagonal $D$ and $A$
-  with zero diagonal, $\mathrm{Tr}(D-A)^4=\sum d_i^4+4\mathrm{Tr}(D^2A^2)+2\mathrm{Tr}(DADA)
-  -4\mathrm{Tr}(DA^3)+\mathrm{Tr}A^4$ (`trace_sub_pow4_diagonal`), with the two middle terms as sums over the
-  entries of $A$ (`trace_sub_pow4_diagonal_sums`). `H4BlockTraces.lean` and `H4Walks.lean` write the middle traces, $\mathrm{Tr}(DA^3)$ and $\mathrm{Tr}A^4$ for
-  block matrices as sums over closed walks, and evaluate the walks that backtrack (holonomy $\mathrm{adj}\cdot I$).
-  `H4Defect.lean` combines them: for two families of unitary edge blocks with the same adjacency, $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4$
-  is $-4$ times a sum over triangle walks plus a sum over non-degenerate 4-walks (`trace_defect_H4`). `H4Model.lean`, `H4Triangles.lean`, `H4FourWalks.lean` and `H4Rotations.lean`
-  put the rotations on designated edges and show: if no triangle has two designated edges, no non-degenerate 4-walk has two consecutive
-  designated edges, and opposite designated edges of a 4-walk are traversed one along and one against their direction, then
-  $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4$ is the sum over such 4-walks of $-2\sin^2\varphi\,(1-n\cdot m)$ (`trace_defect_H4_rotations`).
-  `SimplexBlock.lean` (core library only) defines one block for every $d$ and proves exactly these three conditions (`htri`, `hq`, `horient`),
-  that is Section 3. `SimplexBlockCells.lean` (core library) gives the traversals of the cell edges and the closing table, `SimplexBlockCount.lean`
-  turns the sum over closed walks into $2\sum_{i\ne j,\{i,j\}\ne\{0,1\}}$, and `SimplexBlockDefect.lean` combines everything: for one block ($m=1$),
-  $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=4\sum_{i\ne j,\{i,j\}\ne\{0,1\}}(-2\sin^2\varphi)(1-n_i\cdot n_j)$ (`trace_defect_block`). `SimplexDecomp.lean` (core library) proves Section 2 abstractly: for any graph glued from copies of the block so that two distinct
-  blocks share at most one vertex, a corner of both (Fact 1), every triangle and every non-degenerate 4-cycle lies in one block, and the
-  three graph conditions (`htriW`, `hqW`, `horientW`) hold in the glued graph. `SimplexDecompPhi.lean` (core library) shows that adjacency and designated edges between vertices of one block are the same in the glued graph and in the block;
-  `SimplexDecompSum.lean` writes a sum over closed 4-walks of the glued graph as a sum over the blocks; and `SimplexDecompDefect.lean` combines everything (`trace_defect_glued`):
-  for any graph glued from blocks, $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=4\sum_b\sum_{i\ne j,\{i,j\}\ne\{0,1\}}(-2\sin^2\varphi)(1-n_{b,i}\cdot n_{b,j})$.
-  `SimplexCoords.lean` (core library) shows that $SG_d(m)$ in integer barycentric coordinates is such a graph: the blocks are copies of $SG_d(1)$ shifted by
-  $2Q(w)$ with $Q(w)=\sum_t 2^t e_{w_t}$, and Fact 1 holds because the shifts are even and $Q$ determines the address (`phiC_share_corner`, `phiC_share_unique`, `concreteDecomp`).
-  `SimplexGlobal.lean`, `SimplexAxes.lean` and `SimplexArithmetic.lean` apply this to $SG_d(m)$ on its finite vertex set, show that the axis function exists, and prove
-  with the axes $X,Y,Z$ by cell index (`trace_defect_sg_xyz`) $\mathrm{Tr}H^4-\mathrm{Tr}H_{\mathrm C}^4=-8(d+1)^{m-1}\,\mathrm{pairCount}(d+1)\sin^2\varphi$, non-zero for $d\ge2$
-  (`trace_defect_sg_ne_zero`). `SimplexPairCount.lean` proves the identification $\mathrm{pairCount}(d+1)=2(N_{\rm diff}(d)-1)$ with $N_{\rm diff}(d)=\binom{d+1}{2}-\sum_a\binom{n_a}{2}$. Nothing in the derivation of the theorem is left open in Lean; what is checked only by tests is the agreement of the coordinate model with the Python graph builder (`tests/test_simplex_coords.py`).
+* The Lean development follows the sections above:
+
+| Content | Lean modules in `formalization/EvgenyTheorem/` |
+|---|---|
+| Section 1 | `H4Decomposition`, `H4BlockTraces`, `H4Walks`, `H4Defect`, `H4Model`, `H4Triangles`, `H4FourWalks`, `H4Rotations` |
+| Section 2 | `SimplexDecomp`, `SimplexDecompPhi`, `SimplexDecompSum`, `SimplexDecompDefect` |
+| Sections 3 and 4 | `SimplexBlock`, `SimplexBlockCells`, `SimplexBlockCount`, `SimplexBlockDefect`, `SimplexAxisTrace` |
+| The graph $SG_d(m)$ | `SimplexCoords`, `SimplexGlobal`, `SimplexAxes` |
+| Section 5 | `SimplexCounts`, `SimplexAxisPairs`, `SimplexArithmetic`, `SimplexPairCount` |
+
+The main statements are `trace_defect_sg` (arbitrary axes), `trace_defect_sg_xyz_of_axes` and
+`trace_defect_sg_ne_zero_of_axes` (axes $X,Y,Z$ by cell index, with the choice of axes stated as a
+hypothesis) and `pairCount_eq_two_mul_nDiff_sub_one`. The only link checked by tests and not in Lean
+is the agreement of the coordinate model with the Python graph builder (`tests/test_simplex_coords.py`).

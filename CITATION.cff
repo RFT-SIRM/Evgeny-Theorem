@@ -8,7 +8,7 @@ repository-code: "https://github.com/RFT-SIRM/Evgeny-Theorem"
 license: Apache-2.0
 abstract: >-
   Lean formalization and reproducible exact computations for SU(2)-valued
-  operators on Sierpiński-gasket refinements. The project includes the exact
-  fourth-moment identity and an all-angle sixth-moment recurrence with an
-  exact symbolic finite-level base-transition certificate; higher moments
-  remain under study.
+  operators on Sierpiński graphs. The project includes the exact
+  fourth-moment identity on the gasket, a fourth-moment theorem on the
+  Sierpiński simplex graphs of every dimension, and results for higher
+  moments on the gasket with explicitly stated proof boundaries.
