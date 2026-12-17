@@ -22,7 +22,7 @@ Five repositories by Evgeny Zaprudnov form one research programme.
 | [Phi-Genesis](https://github.com/RFT-SIRM/Phi-Genesis) | Spectrum of signed and signless gasket Laplacians | Convergence of the least eigenvalue and the quadratic root-shift law (Lean) | Effective error bound, exceptional set, link to the external operator |
 | [RFT-Cosmology-Genesis](https://github.com/RFT-SIRM/RFT-Cosmology-Genesis) | A scalar spectral invariant and reduced cosmology models | Exact limit of the invariant (Lean); numerically, no radiation-like phase in the radion / Wilson-line zero modes | Physical derivation of the coupling; a radiation sector |
 | [Evgeny-s-Theory-of-Everything](https://github.com/RFT-SIRM/Evgeny-s-Theory-of-Everything) | Synthesis, dissertation and evidence ledger | Pinned source revisions and a claim-by-claim status record | A proved bridge between the operator families |
-| [RFT-Field-Theory](https://github.com/RFT-SIRM/RFT-Field-Theory) | Charged two-component fields on the programme's graphs and their effective action | Elementary identities and numerical checks only | See its OPEN_PROBLEMS.md |
+| [General-Field-Theory](https://github.com/RFT-SIRM/General-Field-Theory) | Charged two-component fields on the programme's graphs and their effective action | Elementary identities and numerical checks only | See its OPEN_PROBLEMS.md |
 
 The operators and models differ: a result in one repository does not carry over to another without a proof. The name “Theory of Everything” denotes the programme, not a completed physical theory.
 
