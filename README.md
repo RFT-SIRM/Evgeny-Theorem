@@ -4,13 +4,39 @@
 
 ### Spectral trace identities for non-commutative SU(2) operators on the Sierpiński gasket
 
-[![Tests](https://github.com/RFT-SIRM/Evgeny-Theorem/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/RFT-SIRM/Evgeny-Theorem/actions/workflows/tests.yml)
-[![License](https://img.shields.io/badge/License-Apache_2.0-yellow?style=flat)](LICENSE)
-[![H4 theorem](https://img.shields.io/badge/H4-Exact%20closed%20form-5aa9ff?style=flat)](THEOREM.md)
-[![Lean 4](https://img.shields.io/badge/Lean%204-Machine--checked-3ee290?style=flat)](formalization/README.md)
-[![Higher moments](https://img.shields.io/badge/Higher%20moments-Research%20programme-orange?style=flat)](docs/HIGHER_MOMENTS.md)
+<p align="center">
+  <sub>CORE MATHEMATICAL RESULTS</sub>
+</p>
+<p align="center">
+  <a href="THEOREM.md"><img src="docs/badges/h4-gasket.svg" width="168" height="34" alt="Fourth-moment theorem for every level and angle"></a>&nbsp;&nbsp;
+  <a href="docs/SG_SIMPLEX_H4_PROOF.md"><img src="docs/badges/h4-simplex.svg" width="168" height="34" alt="Fourth-moment theorem for all simplex dimensions and levels"></a>&nbsp;&nbsp;
+  <a href="THEOREM.md#normalized-invariant"><img src="docs/badges/normalized-limit.svg" width="168" height="34" alt="Exact normalized invariant limit, minus eight ninths at pi over two"></a>&nbsp;&nbsp;
+  <a href="docs/PROOF.md"><img src="docs/badges/su2-operator.svg" width="168" height="34" alt="Non-commutative SU2 connection operator model"></a>
+</p>
+
+<p align="center">
+  <sub>LEAN-FORMALIZED RESULTS</sub>
+</p>
+<p align="center">
+  <a href="formalization/README.md"><img src="docs/badges/lean-h4.svg" width="168" height="34" alt="Lean formalization of the fourth-moment closed form"></a>&nbsp;&nbsp;
+  <a href="formalization/EvgenyTheorem/SimplexArithmetic.lean"><img src="docs/badges/lean-simplex.svg" width="168" height="34" alt="Lean formalization of the simplex fourth-moment theorem"></a>&nbsp;&nbsp;
+  <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/h10-affine.svg" width="168" height="34" alt="Lean affine tenth-moment result for levels at least five"></a>&nbsp;&nbsp;
+  <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/h12-affine.svg" width="168" height="34" alt="Lean affine twelfth-moment result for levels at least three"></a>
+</p>
+
+<p align="center">
+  <sub>HIGHER MOMENTS &amp; REPRODUCIBILITY</sub>
+</p>
+<p align="center">
+  <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/h6-h8-recurrence.svg" width="168" height="34" alt="Lean recurrences for sixth and eighth moments, levels at least three"></a>&nbsp;&nbsp;
+  <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/higher-moment-certificates.svg" width="168" height="34" alt="Exact finite certificates for higher-moment bridges"></a>&nbsp;&nbsp;
+  <a href="VERIFICATION.md"><img src="docs/badges/python-verification.svg" width="168" height="34" alt="Python regression and reproducibility record"></a>&nbsp;&nbsp;
+  <a href="LICENSE"><img src="docs/badges/license.svg" width="168" height="34" alt="Apache License 2.0"></a>
+</p>
 
 </div>
+
+
 
 ## The RFT-SIRM research programme
 
