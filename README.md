@@ -21,7 +21,7 @@
 
 
 
-## The RFT-SIRM research programme
+<h2 align="center">The RFT-SIRM research programme</h2>
 
 Five repositories by Evgeny Zaprudnov form one research programme.
 
