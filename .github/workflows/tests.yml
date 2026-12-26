@@ -30,12 +30,14 @@ jobs:
         run: pytest tests/ -m slow -v
 
   sirm-studio-h4:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.body, '<!-- run-sirm-studio-h4 -->')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.body, '<!-- run-sirm-studio-h4 -->')) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     name: Exact H4 through Studio / Core / ARITHION
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Check out the theorem repository
         uses: actions/checkout@v4
@@ -114,11 +116,24 @@ jobs:
               raise SystemExit("SIRM-Studio did not become READY")
           PY
           python reproducibility/sirm_studio_h4.py --studio-url http://127.0.0.1:8770 --levels 1 2 3 --output "$RUNNER_TEMP/sirm-studio-h4-report.json"
-      - name: Upload exact-computation report
+      - name: Create the commit-bound SIRM evidence record
+        env:
+          SIRM_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python reproducibility/create_sirm_evidence.py \
+            --report "$RUNNER_TEMP/sirm-studio-h4-report.json" \
+            --output "$RUNNER_TEMP/sirm-studio-h4-certificate.json"
+      - name: Attest the SIRM evidence record
+        uses: actions/attest@v4
+        with:
+          subject-path: ${{ runner.temp }}/sirm-studio-h4-certificate.json
+      - name: Upload exact-computation report and evidence record
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sirm-studio-h4-report
-          path: ${{ runner.temp }}/sirm-studio-h4-report.json
+          name: sirm-studio-h4-evidence
+          path: |
+            ${{ runner.temp }}/sirm-studio-h4-report.json
+            ${{ runner.temp }}/sirm-studio-h4-certificate.json
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 90

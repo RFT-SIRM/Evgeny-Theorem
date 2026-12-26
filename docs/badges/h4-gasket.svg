@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="FOURTH-MOMENT THEOREM: ALL m ≥ 1 · ALL θ">
 <defs>
-  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#68B7FF"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="#68B7FF"/></linearGradient>
-  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1679C5"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="#1679C5"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF7FF"/><stop offset="1" stop-color="#EDF7FF"/></linearGradient>
 </defs>
-<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="none" stroke="#68B7FF" stroke-width="4.2" stroke-opacity=".13"/>
-<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="url(#panel)" stroke="url(#rim)" stroke-width="1.4"/>
-<path d="M12 3.2H156L164.2 10.4" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width=".8"/>
-<path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#68B7FF" stroke-opacity=".48" stroke-width=".8"/>
-<path d="M5 11v12" stroke="#68B7FF" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="16" cy="17" r="5.5" fill="#68B7FF" fill-opacity=".13" stroke="#68B7FF" stroke-opacity=".72" stroke-width=".7"/>
-<path d="M16 10.5l5.5 3.2v6.1L16 23l-5.5-3.2v-6.1z M16 10.5v12.5 M10.5 13.7l5.5 3.1 5.5-3.1" fill="none" stroke="#68B7FF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.05" font-weight="700" letter-spacing=".58" fill="#68B7FF">FOURTH-MOMENT THEOREM</text>
-<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing=".02" fill="#F4F7FF">ALL m ≥ 1 · ALL θ</text>
-<path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#68B7FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="155.5" cy="25.6" r="1.15" fill="#68B7FF" fill-opacity=".85"/>
-<path d="M145 28.5h6" stroke="#68B7FF" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>
+<path d="M8 1.3H160Q166.7 1.3 166.7 8V26Q166.7 32.7 160 32.7H8Q1.3 32.7 1.3 26V8Q1.3 1.3 8 1.3Z" fill="none" stroke="#1679C5" stroke-width="4.2" stroke-opacity=".13"/>
+<path d="M8 1.3H160Q166.7 1.3 166.7 8V26Q166.7 32.7 160 32.7H8Q1.3 32.7 1.3 26V8Q1.3 1.3 8 1.3Z" fill="url(#panel)" stroke="url(#rim)" stroke-width="1.4"/>
+<path d="M9 3.2H159" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width=".8"/>
+<path d="M3.2 9V25" fill="none" stroke="#1679C5" stroke-opacity=".48" stroke-width=".8"/>
+<path d="M5 11v12" stroke="#1679C5" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="16" cy="17" r="5.5" fill="#1679C5" fill-opacity=".18" stroke="#1679C5" stroke-opacity=".72" stroke-width=".7"/>
+<path d="M16 10.5l5.5 3.2v6.1L16 23l-5.5-3.2v-6.1z M16 10.5v12.5 M10.5 13.7l5.5 3.1 5.5-3.1" fill="none" stroke="#1679C5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.05" font-weight="700" letter-spacing=".58" fill="#1679C5">FOURTH-MOMENT THEOREM</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing=".02" fill="#153D60">ALL m ≥ 1 · ALL θ</text>
+<path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#1679C5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="155.5" cy="25.6" r="1.15" fill="#1679C5" fill-opacity=".85"/>
+<path d="M145 28.5h6" stroke="#1679C5" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>
 </svg>
