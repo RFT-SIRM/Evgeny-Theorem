@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="SIRM VERIFIED: H4 EXACT COMPUTATION, LEVELS 1 TO 3">
 <defs>
   <linearGradient id="seal-bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#F3FCF5"/>
-    <stop offset="1" stop-color="#E3F5E8"/>
+    <stop offset="0" stop-color="#D8FADD"/>
+    <stop offset="1" stop-color="#A9EDB8"/>
   </linearGradient>
   <linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#47B96C"/>
+    <stop offset="0" stop-color="#2DAE59"/>
     <stop offset=".5" stop-color="#FFFFFF"/>
-    <stop offset="1" stop-color="#218B4C"/>
+    <stop offset="1" stop-color="#176E38"/>
   </linearGradient>
 </defs>
-<rect x="1.2" y="1.2" width="165.6" height="31.6" rx="8" fill="none" stroke="#36A45C" stroke-opacity=".18" stroke-width="3"/>
+<rect x="1.2" y="1.2" width="165.6" height="31.6" rx="8" fill="none" stroke="#21994A" stroke-opacity=".18" stroke-width="3"/>
 <rect x="1.2" y="1.2" width="165.6" height="31.6" rx="8" fill="url(#seal-bg)" stroke="url(#seal-rim)" stroke-width="1.35"/>
 <path d="M9 3.1H159" stroke="#FFFFFF" stroke-opacity=".88" stroke-width=".9" stroke-linecap="round"/>
-<circle cx="17" cy="17" r="10.1" fill="#FFFFFF" fill-opacity=".8" stroke="#258B4E" stroke-width="1"/>
+<circle cx="17" cy="17" r="10.1" fill="#FFFFFF" fill-opacity=".8" stroke="#1F8544" stroke-width="1"/>
 <circle cx="17" cy="17" r="7.6" fill="none" stroke="#258B4E" stroke-opacity=".35" stroke-width=".75"/>
 <path d="M12.6 17.2l3 3 5.9-6.4" fill="none" stroke="#218B4C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="31" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.35" font-weight="700" letter-spacing=".8" fill="#218B4C">SIRM VERIFIED</text>
-<text x="31" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.45" font-weight="700" letter-spacing=".05" fill="#16452B">H4 · EXACT COMPUTATION</text>
-<circle cx="155.5" cy="17" r="4.5" fill="#D0EED9" stroke="#279653" stroke-width=".9"/>
+<text x="31" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.45" font-weight="700" letter-spacing=".05" fill="#103A20">H4 · EXACT COMPUTATION</text>
+<circle cx="155.5" cy="17" r="4.5" fill="#8CE6A4" stroke="#279653" stroke-width=".9"/>
 <path d="M153.4 17l1.5 1.5 2.6-3" fill="none" stroke="#18723D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
