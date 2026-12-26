@@ -16,10 +16,9 @@
   <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/h10-h12-affine.svg" width="151" height="31" alt="Lean affine tenth-moment form for levels at least five and twelfth-moment form for levels at least three"></a>&nbsp;&nbsp;
   <a href="docs/HIGHER_MOMENTS.md"><img src="docs/badges/higher-moment-certificates.svg" width="151" height="31" alt="Exact finite certificates for higher-moment bridges"></a>&nbsp;&nbsp;
   <a href="VERIFICATION.md"><img src="docs/badges/python-verification.svg" width="151" height="31" alt="Python regression and reproducibility record"></a>&nbsp;&nbsp;
-  <a href="LICENSE"><img src="docs/badges/license.svg" width="151" height="31" alt="Apache License 2.0"></a>
+  <a href="https://github.com/RFT-SIRM/Evgeny-Theorem/actions/workflows/tests.yml"><img src="docs/badges/sirm-verified.svg" width="151" height="31" alt="SIRM evidence record: exact H4 computation for Sierpiński-gasket levels 1–3"></a>
 </p>
-
-
+<p align="center"><sub>LICENSE: <a href="LICENSE">Apache-2.0</a> · SIRM EVIDENCE: EXACT COMPUTATION · H⁴ / SG LEVELS 1–3</sub></p>
 
 <h2 align="center">The RFT-SIRM research programme</h2>
 
